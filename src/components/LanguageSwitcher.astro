@@ -1,0 +1,43 @@
+---
+import type { Dictionary, Locale } from '../i18n';
+
+interface Props {
+  t: Dictionary;
+  lang: Locale;
+  targets: Partial<Record<Locale, string>>;
+}
+
+const { t, lang, targets } = Astro.props;
+
+const languages: { locale: Locale; label: string; short: string }[] = [
+  { locale: 'en', label: t.language.en, short: t.language.enShort },
+  { locale: 'fr', label: t.language.fr, short: t.language.frShort },
+];
+const items = languages.filter((item) => Boolean(targets[item.locale]));
+---
+
+<nav class="lang-switch" aria-label={t.language.label}>
+  <ul>
+    {
+      items.map((item) => {
+        const href = targets[item.locale];
+        if (!href) return null;
+        const current = item.locale === lang;
+        return (
+          <li>
+            <a
+              class:list={['lang-link', { 'is-current': current }]}
+              href={href}
+              hreflang={item.locale}
+              lang={item.locale}
+              aria-current={current ? 'page' : undefined}
+            >
+              {item.short}
+              <span class="sr-only"> — {item.label}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

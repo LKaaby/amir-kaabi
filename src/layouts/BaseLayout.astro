@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import {
+  getDictionary,
+  localeAlternates,
+  LOCALES,
+  normalizePath,
+  OG_LOCALES,
+  type Locale,
+} from '../i18n';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  /** Paths (not full URLs) for each existing translation. Pass null to omit hreflang links. */
+  alternates?: Partial<Record<Locale, string>> | null;
+  /** Destinations for the language switcher. Pass null to hide it. */
+  languageTargets?: Partial<Record<Locale, string>> | null;
+  bodyClass?: string;
+}
+
+const {
+  lang,
+  title,
+  description,
+  type = 'website',
+  image,
+  imageAlt,
+  noindex = false,
+  alternates,
+  languageTargets,
+  bodyClass,
+} = Astro.props;
+
+const t = getDictionary(lang);
+const site = new URL(SITE.url);
+const currentPath = normalizePath(Astro.url.pathname);
+const canonicalUrl = new URL(currentPath, site);
+
+const defaultTargets = localeAlternates(currentPath);
+const resolvedTargets = languageTargets === undefined ? defaultTargets : languageTargets;
+const alternateMap = alternates === undefined ? defaultTargets : alternates;
+
+const alternateEntries: { locale: Locale; url: string }[] = [];
+if (alternateMap) {
+  for (const locale of LOCALES) {
+    const path = alternateMap[locale];
+    if (path) alternateEntries.push({ locale, url: new URL(path, site).href });
+  }
+}
+const defaultAlternate =
+  alternateEntries.find((entry) => entry.locale === 'en')?.url ?? alternateEntries[0]?.url;
+const otherOgLocales = LOCALES.filter((locale) => locale !== lang).map((locale) => OG_LOCALES[locale]);
+const ogImage = image ? new URL(image, site).href : null;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline src="/scripts/theme-init.js"></script>
+    <script is:inline src="/scripts/site.js" defer></script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <meta name="generator" content={Astro.generator} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <link rel="canonical" href={canonicalUrl.href} />
+      )
+    }
+    {
+      alternateEntries.map(({ locale, url }) => (
+        <link rel="alternate" hreflang={locale} href={url} />
+      ))
+    }
+    {
+      defaultAlternate && alternateEntries.length > 0 && (
+        <link rel="alternate" hreflang="x-default" href={defaultAlternate} />
+      )
+    }
+    <meta name="theme-color" content="#0b0f0d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalUrl.href} />}
+    <meta property="og:locale" content={OG_LOCALES[lang]} />
+    {
+      otherOgLocales.map((locale) => (
+        <meta property="og:locale:alternate" content={locale} />
+      ))
+    }
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+  </head>
+  <body id="top" class={bodyClass}>
+    <Header lang={lang} t={t} currentPath={currentPath} languageTargets={resolvedTargets} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

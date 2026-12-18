@@ -1,0 +1,106 @@
+---
+import { localizePath, stripLocale, type Dictionary, type Locale } from '../i18n';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  lang: Locale;
+  t: Dictionary;
+  currentPath: string;
+  languageTargets: Partial<Record<Locale, string>> | null;
+}
+
+const { lang, t, currentPath, languageTargets } = Astro.props;
+
+const navItems = [
+  { key: 'home', href: '/' },
+  { key: 'blog', href: '/blog/' },
+  { key: 'ctfs', href: '/ctfs/' },
+  { key: 'projects', href: '/projects/' },
+  { key: 'about', href: '/about/' },
+  { key: 'cv', href: '/cv/' },
+] as const;
+
+const routePath = stripLocale(currentPath);
+const isActive = (href: string): boolean =>
+  href === '/' ? routePath === '/' : routePath === href || routePath.startsWith(href);
+---
+
+<a class="skip-link" href="#main">{t.nav.skipToContent}</a>
+
+<header class="site-header" data-site-header>
+  <div class="container header-inner">
+    <a class="brand" href={localizePath('/', lang)} aria-label={t.a11y.brandHome}>
+      <span class="brand-mark" aria-hidden="true">AK</span>
+      <span class="brand-name">{t.site.name}</span>
+    </a>
+
+    <button
+      class="icon-button nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-nav-toggle
+      data-label-open={t.nav.openMenu}
+      data-label-close={t.nav.closeMenu}
+    >
+      <span class="sr-only" data-nav-toggle-label>{t.nav.openMenu}</span>
+      <svg
+        class="icon icon-menu"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="square"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M4 7h16M4 12h16M4 17h16"></path>
+      </svg>
+      <svg
+        class="icon icon-close"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="square"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+
+    <div class="header-panel" id="site-nav" data-nav-panel>
+      <nav class="site-nav" aria-label={t.nav.label}>
+        <ul class="nav-list">
+          {
+            navItems.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <li>
+                  <a
+                    class:list={['nav-link', { 'is-active': active }]}
+                    href={localizePath(item.href, lang)}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {t.nav[item.key]}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <div class="header-tools">
+        {languageTargets && <LanguageSwitcher t={t} lang={lang} targets={languageTargets} />}
+        <ThemeToggle t={t} />
+      </div>
+    </div>
+  </div>
+</header>

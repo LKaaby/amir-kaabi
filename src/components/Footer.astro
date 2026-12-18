@@ -1,0 +1,78 @@
+---
+import { getDictionary, localizePath, type Locale } from '../i18n';
+import { SITE } from '../data/site';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const year = new Date().getFullYear();
+
+const sectionLinks = [
+  { href: '/blog/', label: t.nav.blog },
+  { href: '/ctfs/', label: t.nav.ctfs },
+  { href: '/projects/', label: t.nav.projects },
+  { href: '/about/', label: t.nav.about },
+  { href: '/cv/', label: t.nav.cv },
+].map((item) => ({ href: localizePath(item.href, lang), label: item.label }));
+
+const socialLinks: { label: string; href: string; external: boolean }[] = [];
+if (SITE.social.github) {
+  socialLinks.push({ label: 'GitHub', href: SITE.social.github, external: true });
+}
+if (SITE.social.linkedin) {
+  socialLinks.push({ label: 'LinkedIn', href: SITE.social.linkedin, external: true });
+}
+if (SITE.social.email) {
+  socialLinks.push({ label: t.footer.email, href: `mailto:${SITE.social.email}`, external: false });
+}
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href={localizePath('/', lang)} aria-label={t.a11y.brandHome}>
+        <span class="brand-mark" aria-hidden="true">AK</span>
+        <span class="brand-name">{t.site.name}</span>
+      </a>
+      <p class="footer-tagline">{t.footer.tagline}</p>
+    </div>
+
+    <nav class="footer-column" aria-label={t.footer.navLabel}>
+      <p class="footer-heading">{t.footer.sectionsLabel}</p>
+      <ul class="footer-list">
+        {
+          sectionLinks.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      socialLinks.length > 0 && (
+        <div class="footer-column">
+          <p class="footer-heading">{t.footer.elsewhere}</p>
+          <ul class="footer-list">
+            {socialLinks.map((item) => (
+              <li>
+                <a href={item.href} rel={item.external ? 'me' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {t.site.name}. {t.footer.rights}</p>
+    <a href="#top">{t.footer.backToTop}</a>
+  </div>
+</footer>
