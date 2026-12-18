@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -33,9 +33,17 @@ try {
 // nothing to index, and Pagefind would otherwise fall back to indexing every
 // page, so skip it and leave the search UI to show its empty notice.
 const indexable = htmlFiles.some((file) => readFileSync(file, 'utf8').includes('data-pagefind-body'));
+const statusFile = path.join(dist, 'search-index.json');
+
+// The client reads this manifest before importing Pagefind so that an empty
+// site never requests a missing module and logs a 404 in the console.
+function writeStatus(available) {
+  writeFileSync(statusFile, JSON.stringify({ available }) + '\n');
+}
 
 if (!indexable) {
   rmSync(path.join(dist, 'pagefind'), { recursive: true, force: true });
+  writeStatus(false);
   console.log('[search] No published posts or challenges yet; skipped the Pagefind index.');
   process.exit(0);
 }
@@ -45,4 +53,11 @@ const result = spawnSync('pagefind', ['--site', 'dist'], {
   shell: process.platform === 'win32',
 });
 
-process.exit(result.status ?? 1);
+if (result.status !== 0) {
+  rmSync(path.join(dist, 'pagefind'), { recursive: true, force: true });
+  writeStatus(false);
+  process.exit(result.status ?? 1);
+}
+
+writeStatus(true);
+process.exit(0);

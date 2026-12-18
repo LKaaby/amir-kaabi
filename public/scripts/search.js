@@ -8,6 +8,9 @@
     if (!pagefindPromise) {
       pagefindPromise = (async function () {
         try {
+          var response = await fetch('/search-index.json', { cache: 'no-store' });
+          var manifest = response.ok ? await response.json() : null;
+          if (!manifest || !manifest.available) throw new Error('search index unavailable');
           var pagefind = await import('/pagefind/pagefind.js');
           await pagefind.init();
           return pagefind;
