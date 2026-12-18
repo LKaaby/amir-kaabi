@@ -1,0 +1,73 @@
+---
+import EmptyState from '../components/EmptyState.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resolveCv } from '../data/cv';
+import { getDictionary, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const cv = resolveCv(lang);
+const versionLabel = cv ? t.cv.versions[cv.fileLang] : null;
+const badge = cv ? (cv.fileLang === 'en' ? t.language.enShort : t.language.frShort) : null;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.pages.cv.title} — ${t.site.name}`}
+  description={t.pages.cv.metaDescription}
+>
+  <PageHeader
+    kicker={t.pages.cv.kicker}
+    title={t.pages.cv.title}
+    description={t.pages.cv.description}
+  />
+
+  <section class="section">
+    <div class="container cv-page">
+      {
+        cv && versionLabel ? (
+          <>
+            <div class="cv-toolbar">
+              <a class="button button-primary" href={cv.url} download>
+                {t.cv.download}
+              </a>
+              <a class="button button-secondary" href={cv.url} target="_blank" rel="noopener noreferrer">
+                <span>{t.cv.openTab}</span>
+                <span class="sr-only"> ({t.projects.newTabNote})</span>
+              </a>
+              <p class="cv-version">
+                <span class="badge" aria-hidden="true">{badge}</span>
+                <span>{versionLabel}</span>
+              </p>
+            </div>
+
+            {cv.isFallback && <p class="cv-notice">{t.cv.otherVersionNotice}</p>}
+
+            <div class="cv-viewer">
+              <iframe src={cv.url} title={`${t.cv.viewerTitle} — ${versionLabel}`} loading="lazy">
+                <p>
+                  {t.cv.viewerFallback} <a href={cv.url}>{t.cv.download}</a>
+                </p>
+              </iframe>
+            </div>
+
+            <p class="cv-fallback">
+              {t.cv.viewerFallback}{' '}
+              <a class="text-link" href={cv.url} target="_blank" rel="noopener noreferrer">
+                <span>{t.cv.openTab}</span>
+                <span class="sr-only"> ({t.projects.newTabNote})</span>
+              </a>
+            </p>
+          </>
+        ) : (
+          <EmptyState title={t.cv.missingTitle} body={t.cv.missingBody} />
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

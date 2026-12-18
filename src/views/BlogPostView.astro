@@ -1,0 +1,147 @@
+---
+import { render } from 'astro:content';
+import ArrowLink from '../components/ArrowLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary, localizePath, type Locale } from '../i18n';
+import {
+  entryLang,
+  entrySlug,
+  formatDate,
+  isoDate,
+  postPath,
+  readingTime,
+  tagPath,
+  tagSlug,
+  type PostEntry,
+} from '../lib/content';
+
+interface Props {
+  post: PostEntry;
+  older: PostEntry | null;
+  newer: PostEntry | null;
+  translation: PostEntry | null;
+}
+
+const { post, older, newer, translation } = Astro.props;
+const lang = entryLang(post);
+const t = getDictionary(lang);
+const slug = entrySlug(post);
+const route = `/blog/${slug}/`;
+const { Content } = await render(post);
+
+const otherLang: Locale = lang === 'en' ? 'fr' : 'en';
+const alternates: Partial<Record<Locale, string>> = { [lang]: localizePath(route, lang) };
+const targets: Partial<Record<Locale, string>> = {
+  [lang]: localizePath(route, lang),
+  [otherLang]: translation ? postPath(translation) : localizePath('/blog/', otherLang),
+};
+if (translation) alternates[otherLang] = postPath(translation);
+
+const tags = post.data.tags
+  .map((label) => ({ label, slug: tagSlug(label) }))
+  .filter((tag) => tag.slug.length > 0);
+const minutes = readingTime(post);
+const badge = lang === 'en' ? t.language.enShort : t.language.frShort;
+const blogHref = localizePath('/blog/', lang);
+const ogImage = `/og/posts/${lang}/${slug}.png`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.data.title} — ${t.site.name}`}
+  description={post.data.description}
+  type="article"
+  image={ogImage}
+  imageAlt={post.data.title}
+  alternates={alternates}
+  languageTargets={targets}
+>
+  <article class="post">
+    <header class="page-header post-header">
+      <div class="container">
+        <p class="eyebrow page-eyebrow post-eyebrow">
+          <span class="eyebrow-mark" aria-hidden="true"></span>
+          <a class="eyebrow-link" href={blogHref}>{t.nav.blog}</a>
+          <span class="eyebrow-separator" aria-hidden="true">/</span>
+          <span class="badge" aria-hidden="true">{badge}</span>
+          <span class="post-eyebrow-meta">{minutes} {t.blog.readTime}</span>
+        </p>
+
+        <h1 class="page-title post-title">{post.data.title}</h1>
+        <p class="page-description">{post.data.description}</p>
+
+        <div class="post-meta">
+          <p class="post-meta-dates">
+            <span>
+              {t.blog.published}
+              <time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate, lang)}</time>
+            </span>
+            {
+              post.data.updatedDate && (
+                <span>
+                  {t.blog.updated}
+                  <time datetime={isoDate(post.data.updatedDate)}>
+                    {formatDate(post.data.updatedDate, lang)}
+                  </time>
+                </span>
+              )
+            }
+          </p>
+
+          {
+            tags.length > 0 && (
+              <ul class="tag-list" aria-label={t.blog.tags.label}>
+                {tags.map((tag) => (
+                  <li>
+                    <a class="tag-link" href={tagPath(lang, tag.slug)}>
+                      {tag.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="section post-section">
+      <div class="container">
+        <div class="post-layout">
+          <div class="prose post-body">
+            <Content />
+          </div>
+
+          {
+            (older || newer) && (
+              <nav class="pager" aria-label={t.blog.paginationLabel}>
+                <ul class="pager-list">
+                  {older && (
+                    <li class="pager-item">
+                      <span class="pager-label">{t.blog.prev}</span>
+                      <a class="pager-link" href={postPath(older)}>
+                        {older.data.title}
+                      </a>
+                    </li>
+                  )}
+                  {newer && (
+                    <li class="pager-item pager-item-next">
+                      <span class="pager-label">{t.blog.next}</span>
+                      <a class="pager-link" href={postPath(newer)}>
+                        {newer.data.title}
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              </nav>
+            )
+          }
+
+          <p class="post-back">
+            <ArrowLink href={blogHref} label={t.blog.back} />
+          </p>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

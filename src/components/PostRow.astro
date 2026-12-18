@@ -1,0 +1,68 @@
+---
+import type { Dictionary, Locale } from '../i18n';
+import {
+  entryLang,
+  formatDate,
+  isoDate,
+  postPath,
+  readingTime,
+  tagPath,
+  tagSlug,
+  type PostEntry,
+} from '../lib/content';
+
+interface Props {
+  post: PostEntry;
+  uiLang: Locale;
+  t: Dictionary;
+  headingLevel?: 'h2' | 'h3';
+  linkTags?: boolean;
+}
+
+const { post, uiLang, t, headingLevel = 'h2', linkTags = true } = Astro.props;
+const Heading = headingLevel;
+const lang = entryLang(post);
+const href = postPath(post);
+const isOtherLanguage = lang !== uiLang;
+const badge = lang === 'en' ? t.language.enShort : t.language.frShort;
+const tags = post.data.tags
+  .map((label) => ({ label, slug: tagSlug(label) }))
+  .filter((tag) => tag.slug.length > 0);
+---
+
+<article class="post-row" data-post-lang={lang}>
+  <p class="post-row-date">
+    <time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate, uiLang)}</time>
+  </p>
+
+  <div class="post-row-main">
+    <Heading class="post-row-title">
+      <a class="post-row-link" href={href}>{post.data.title}</a>
+    </Heading>
+
+    <p class="post-row-summary">{post.data.description}</p>
+
+    <div class="post-row-meta">
+      <span class="badge" aria-hidden="true">{badge}</span>
+      {isOtherLanguage && <span class="post-row-lang">{t.language.writtenIn[lang]}</span>}
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span>{readingTime(post)} {t.blog.readTime}</span>
+      {
+        linkTags && tags.length > 0 && (
+          <>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <ul class="tag-list" aria-label={t.blog.tags.label}>
+              {tags.map((tag) => (
+                <li>
+                  <a class="tag-link" href={tagPath(uiLang, tag.slug)}>
+                    {tag.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </div>
+</article>

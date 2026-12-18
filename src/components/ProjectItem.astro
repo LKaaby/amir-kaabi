@@ -1,0 +1,79 @@
+---
+import { render } from 'astro:content';
+import type { Dictionary, Locale } from '../i18n';
+import { entryLang, type ProjectEntry } from '../lib/content';
+
+interface Props {
+  project: ProjectEntry;
+  uiLang: Locale;
+  t: Dictionary;
+  headingLevel?: 'h2' | 'h3';
+  showBody?: boolean;
+}
+
+const { project, uiLang, t, headingLevel = 'h2', showBody = false } = Astro.props;
+const Heading = headingLevel;
+const lang = entryLang(project);
+const isOtherLanguage = lang !== uiLang;
+const badge = lang === 'en' ? t.language.enShort : t.language.frShort;
+const hasBody = Boolean(project.body && project.body.trim().length > 0);
+const Content = showBody && hasBody ? (await render(project)).Content : null;
+const links = [
+  project.data.repo ? { href: project.data.repo, label: t.projects.repo } : null,
+  project.data.demo ? { href: project.data.demo, label: t.projects.demo } : null,
+].filter((link): link is { href: string; label: string } => link !== null);
+---
+
+<article class="project-row" data-project-lang={lang}>
+  <div class="project-head">
+    <div class="project-heading">
+      <p class="project-meta">
+        <span class="badge" aria-hidden="true">{badge}</span>
+        {isOtherLanguage && <span class="project-lang">{t.language.writtenIn[lang]}</span>}
+      </p>
+      <Heading class="project-title">{project.data.title}</Heading>
+    </div>
+
+    {
+      links.length > 0 && (
+        <ul class="project-links">
+          {links.map((link) => (
+            <li>
+              <a class="text-link" href={link.href} target="_blank" rel="noopener noreferrer">
+                <span>{link.label}</span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="square"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M7 17 17 7M9 7h8v8" />
+                </svg>
+                <span class="sr-only"> ({t.projects.newTabNote})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+
+  <p class="project-summary">{project.data.summary}</p>
+
+  {
+    Content && (
+      <div class="prose prose-sm project-body">
+        <Content />
+      </div>
+    )
+  }
+
+  <ul class="chip-list" aria-label={t.projects.stackLabel}>
+    {project.data.stack.map((item) => <li class="chip">{item}</li>)}
+  </ul>
+</article>

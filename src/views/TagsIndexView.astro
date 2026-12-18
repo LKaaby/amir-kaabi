@@ -1,0 +1,59 @@
+---
+import ArrowLink from '../components/ArrowLink.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary, localizePath, type Locale } from '../i18n';
+import { collectTags, getPosts, tagLabel, tagPath } from '../lib/content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const posts = await getPosts();
+const tags = collectTags(posts);
+const blogHref = localizePath('/blog/', lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.blog.tags.title} — ${t.pages.blog.title} — ${t.site.name}`}
+  description={t.blog.tags.description}
+>
+  <PageHeader
+    kicker={t.blog.tags.kicker}
+    title={t.blog.tags.title}
+    description={t.blog.tags.description}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="blog-toolbar blog-toolbar-simple">
+        <ArrowLink href={blogHref} label={t.blog.back} />
+      </div>
+
+      {
+        tags.length === 0 ? (
+          <EmptyState title={t.blog.tags.emptyTitle} body={t.blog.tags.emptyBody} />
+        ) : (
+          <ul class="tag-index">
+            {tags.map((tag) => (
+              <li>
+                <a class="tag-index-link" href={tagPath(lang, tag.slug)}>
+                  <span class="tag-index-name">{tagLabel(tag, lang)}</span>
+                  <span class="tag-index-count">
+                    {tag.count === 1
+                      ? t.blog.tags.postCountOne
+                      : t.blog.tags.postCount.replace('{count}', String(tag.count))}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

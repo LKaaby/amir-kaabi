@@ -1,0 +1,67 @@
+---
+import ArrowLink from '../components/ArrowLink.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PostRow from '../components/PostRow.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary, localizePath, rssPath, type Locale } from '../i18n';
+import { getPosts, tagSlug, type PostEntry } from '../lib/content';
+
+interface Props {
+  lang: Locale;
+  tag: string;
+  tagPosts?: PostEntry[];
+}
+
+const { lang, tag } = Astro.props;
+const t = getDictionary(lang);
+const allPosts = await getPosts();
+const posts =
+  Astro.props.tagPosts ?? allPosts.filter((post) => post.data.tags.some((raw) => tagSlug(raw) === tag));
+
+const labelFrom = (locale: Locale): string | undefined =>
+  posts
+    .filter((post) => post.data.lang === locale)
+    .flatMap((post) => post.data.tags)
+    .find((raw) => tagSlug(raw) === tag);
+
+const label = labelFrom(lang) ?? labelFrom('en') ?? labelFrom('fr') ?? tag;
+const countText =
+  posts.length === 1
+    ? t.blog.tags.postCountOne
+    : t.blog.tags.postCount.replace('{count}', String(posts.length));
+const description = `${countText} · ${t.blog.tags.description}`;
+const tagsHref = localizePath('/blog/tags/', lang);
+const blogHref = localizePath('/blog/', lang);
+const rssHref = rssPath(lang);
+---
+
+<BaseLayout lang={lang} title={`${label} — ${t.pages.blog.title} — ${t.site.name}`} description={description}>
+  <PageHeader kicker={t.blog.tags.tagKicker} title={label} description={description} />
+
+  <section class="section">
+    <div class="container">
+      <div class="blog-toolbar blog-toolbar-simple">
+        <ArrowLink href={tagsHref} label={t.blog.tags.backToTags} />
+        <div class="blog-toolbar-links">
+          <ArrowLink href={blogHref} label={t.blog.back} />
+          <a class="text-link" href={rssHref}>
+            <span>{t.rss.label}</span>
+          </a>
+        </div>
+      </div>
+
+      {
+        posts.length === 0 ? (
+          <EmptyState title={t.blog.emptyTitle} body={t.blog.emptyBody} />
+        ) : (
+          <div class="post-list">
+            {posts.map((post) => (
+              <PostRow post={post} uiLang={lang} t={t} headingLevel="h2" linkTags={false} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

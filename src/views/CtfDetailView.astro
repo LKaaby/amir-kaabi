@@ -1,0 +1,226 @@
+---
+import { render } from 'astro:content';
+import ArrowLink from '../components/ArrowLink.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary, localizePath, type Locale } from '../i18n';
+import {
+  ctfPath,
+  entryLang,
+  entrySlug,
+  formatDate,
+  isoDate,
+  type CtfEntry,
+} from '../lib/content';
+
+interface Props {
+  ctf: CtfEntry;
+  translation: CtfEntry | null;
+}
+
+const { ctf, translation } = Astro.props;
+const lang = entryLang(ctf);
+const t = getDictionary(lang);
+const slug = entrySlug(ctf);
+const { Content } = await render(ctf);
+
+const hasHints = ctf.data.hints.length > 0;
+const hasSolution = Boolean(ctf.body && ctf.body.trim().length > 0);
+const category = t.ctfs.categories[ctf.data.category];
+const difficulty = t.ctfs.difficulties[ctf.data.difficulty];
+const badge = lang === 'en' ? t.language.enShort : t.language.frShort;
+const archiveHref = localizePath('/ctfs/', lang);
+
+const otherLang: Locale = lang === 'en' ? 'fr' : 'en';
+const alternates: Partial<Record<Locale, string>> = { [lang]: localizePath(`/ctfs/${slug}/`, lang) };
+const targets: Partial<Record<Locale, string>> = {
+  [lang]: localizePath(`/ctfs/${slug}/`, lang),
+  [otherLang]: translation ? ctfPath(translation) : localizePath('/ctfs/', otherLang),
+};
+if (translation) alternates[otherLang] = ctfPath(translation);
+
+const ogImage = `/og/ctfs/${lang}/${slug}.png`;
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${ctf.data.title} — ${t.pages.ctfs.title} — ${t.site.name}`}
+  description={ctf.data.description}
+  type="article"
+  image={ogImage}
+  imageAlt={ctf.data.title}
+  alternates={alternates}
+  languageTargets={targets}
+>
+  <header class="page-header">
+    <div class="container">
+      <p class="eyebrow page-eyebrow post-eyebrow">
+        <span class="eyebrow-mark" aria-hidden="true"></span>
+        <a class="eyebrow-link" href={archiveHref}>{t.nav.ctfs}</a>
+        <span class="eyebrow-separator" aria-hidden="true">/</span>
+        <span>{category}</span>
+        <span class="eyebrow-separator" aria-hidden="true">/</span>
+        <span>{difficulty}</span>
+        <span class="badge" aria-hidden="true">{badge}</span>
+      </p>
+
+      <h1 class="page-title">{ctf.data.title}</h1>
+      <p class="page-description">{ctf.data.description}</p>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container detail-grid">
+      <div class="detail-main">
+        {
+          (hasHints || hasSolution) && (
+            <p class="spoiler-note">{t.ctfs.spoilerNote}</p>
+          )
+        }
+
+        {
+          hasHints && (
+            <section class="challenge-block" aria-labelledby="hints-title">
+              <h2 class="block-title" id="hints-title">{t.ctfs.hintsTitle}</h2>
+              <div class="spoiler-stack">
+                {ctf.data.hints.map((hint, index) => (
+                  <details class="spoiler">
+                    <summary class="spoiler-summary">
+                      <span class="spoiler-label">{t.ctfs.hint} {index + 1}</span>
+                      <span class="spoiler-action" aria-hidden="true">
+                        <span class="spoiler-show">{t.ctfs.reveal}</span>
+                        <span class="spoiler-hide">{t.ctfs.hide}</span>
+                        <svg
+                          class="spoiler-chevron"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="square"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </span>
+                    </summary>
+                    <div class="spoiler-body">
+                      <p>{hint}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        {
+          hasSolution && (
+            <section class="challenge-block" aria-labelledby="solution-title">
+              <h2 class="block-title" id="solution-title">{t.ctfs.solutionTitle}</h2>
+              <details class="spoiler spoiler-solution">
+                <summary class="spoiler-summary">
+                  <span class="spoiler-label">{t.ctfs.solutionToggle}</span>
+                  <span class="spoiler-action" aria-hidden="true">
+                    <span class="spoiler-show">{t.ctfs.reveal}</span>
+                    <span class="spoiler-hide">{t.ctfs.hide}</span>
+                    <svg
+                      class="spoiler-chevron"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="square"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </span>
+                </summary>
+                <div class="spoiler-body prose">
+                  <Content />
+                </div>
+              </details>
+            </section>
+          )
+        }
+
+        <p class="detail-back">
+          <ArrowLink href={archiveHref} label={t.ctfs.back} />
+        </p>
+      </div>
+
+      <aside class="detail-aside">
+        <dl class="meta-panel">
+          <div class="meta-row">
+            <dt>{t.ctfs.eventLabel}</dt>
+            <dd>{ctf.data.event}</dd>
+          </div>
+          <div class="meta-row">
+            <dt>{t.ctfs.dateLabel}</dt>
+            <dd>
+              <time datetime={isoDate(ctf.data.date)}>{formatDate(ctf.data.date, lang)}</time>
+            </dd>
+          </div>
+          <div class="meta-row">
+            <dt>{t.ctfs.categoryLabel}</dt>
+            <dd>{category}</dd>
+          </div>
+          <div class="meta-row">
+            <dt>{t.ctfs.difficultyLabel}</dt>
+            <dd>{difficulty}</dd>
+          </div>
+        </dl>
+
+        {
+          ctf.data.files.length > 0 && (
+            <div class="files-panel">
+              <h2 class="block-title">{t.ctfs.filesTitle}</h2>
+              <ul class="file-list">
+                {ctf.data.files.map((file) => (
+                  <li class="file-item">
+                    <div class="file-head">
+                      <span class="file-name">{file.name}</span>
+                      <a class="text-link" href={file.url} download>
+                        <span>{t.ctfs.fileDownload}</span>
+                        <span class="sr-only"> {file.name}</span>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="square"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
+                        </svg>
+                      </a>
+                    </div>
+                    {file.size !== undefined && <p class="file-size">{formatSize(file.size)}</p>}
+                    <div class="file-hash">
+                      <span class="file-hash-label">{t.ctfs.sha256Label}</span>
+                      <code class="sha256">{file.sha256}</code>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

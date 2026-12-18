@@ -18,8 +18,8 @@ export const SITE: SiteConfig = {
   url: SITE_URL,
   location: 'Tunis, Tunisia',
   social: {
-    github: null,
+    github: 'https://github.com/lkaaby',
     linkedin: null,
-    email: null,
+    email: 'amirkaabi17@gmail.com',
   },
 };

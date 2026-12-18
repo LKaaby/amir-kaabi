@@ -1,8 +1,13 @@
 ---
+import ArrowLink from '../components/ArrowLink.astro';
+import CtfCard from '../components/CtfCard.astro';
 import EmptyState from '../components/EmptyState.astro';
+import PostRow from '../components/PostRow.astro';
+import ProjectItem from '../components/ProjectItem.astro';
 import SectionIntro from '../components/SectionIntro.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getDictionary, localizePath, type Locale } from '../i18n';
+import { getCtfs, getPosts, getProjects } from '../lib/content';
 
 interface Props {
   lang: Locale;
@@ -16,6 +21,20 @@ const projectsHref = localizePath('/projects/', lang);
 const backgroundHref = localizePath('/about/', lang);
 const blogHref = localizePath('/blog/', lang);
 const ctfsHref = localizePath('/ctfs/', lang);
+
+const projectsAll = (await getProjects()).filter((project) => project.data.lang === lang);
+const featuredProjects = (
+  projectsAll.some((project) => project.data.featured)
+    ? projectsAll.filter((project) => project.data.featured)
+    : projectsAll
+).slice(0, 3);
+
+const posts = (await getPosts()).filter((post) => post.data.lang === lang).slice(0, 3);
+
+const ctfsAll = (await getCtfs()).filter((ctf) => ctf.data.lang === lang);
+const featuredCtfs = (
+  ctfsAll.some((ctf) => ctf.data.featured) ? ctfsAll.filter((ctf) => ctf.data.featured) : ctfsAll
+).slice(0, 3);
 ---
 
 <BaseLayout lang={lang} title={t.home.metaTitle} description={t.home.metaDescription}>
@@ -57,11 +76,26 @@ const ctfsHref = localizePath('/ctfs/', lang);
         titleId="work-title"
       />
       <div class="split-body">
-        <EmptyState
-          title={work.emptyTitle}
-          body={work.emptyBody}
-          link={{ href: projectsHref, label: work.emptyLink }}
-        />
+        {
+          featuredProjects.length > 0 ? (
+            <>
+              <div class="project-list">
+                {featuredProjects.map((project) => (
+                  <ProjectItem project={project} uiLang={lang} t={t} headingLevel="h3" />
+                ))}
+              </div>
+              <p class="section-more">
+                <ArrowLink href={projectsHref} label={work.emptyLink} />
+              </p>
+            </>
+          ) : (
+            <EmptyState
+              title={work.emptyTitle}
+              body={work.emptyBody}
+              link={{ href: projectsHref, label: work.emptyLink }}
+            />
+          )
+        }
       </div>
     </div>
   </section>
@@ -76,11 +110,26 @@ const ctfsHref = localizePath('/ctfs/', lang);
         titleId="writing-title"
       />
       <div class="split-body">
-        <EmptyState
-          title={writing.emptyTitle}
-          body={writing.emptyBody}
-          link={{ href: blogHref, label: writing.emptyLink }}
-        />
+        {
+          posts.length > 0 ? (
+            <>
+              <div class="post-list">
+                {posts.map((post) => (
+                  <PostRow post={post} uiLang={lang} t={t} headingLevel="h3" />
+                ))}
+              </div>
+              <p class="section-more">
+                <ArrowLink href={blogHref} label={writing.emptyLink} />
+              </p>
+            </>
+          ) : (
+            <EmptyState
+              title={writing.emptyTitle}
+              body={writing.emptyBody}
+              link={{ href: blogHref, label: writing.emptyLink }}
+            />
+          )
+        }
       </div>
     </div>
   </section>
@@ -95,11 +144,26 @@ const ctfsHref = localizePath('/ctfs/', lang);
         titleId="ctfs-title"
       />
       <div class="split-body">
-        <EmptyState
-          title={ctfs.emptyTitle}
-          body={ctfs.emptyBody}
-          link={{ href: ctfsHref, label: ctfs.emptyLink }}
-        />
+        {
+          featuredCtfs.length > 0 ? (
+            <>
+              <div class="ctf-grid">
+                {featuredCtfs.map((ctf) => (
+                  <CtfCard ctf={ctf} uiLang={lang} t={t} headingLevel="h3" />
+                ))}
+              </div>
+              <p class="section-more">
+                <ArrowLink href={ctfsHref} label={ctfs.emptyLink} />
+              </p>
+            </>
+          ) : (
+            <EmptyState
+              title={ctfs.emptyTitle}
+              body={ctfs.emptyBody}
+              link={{ href: ctfsHref, label: ctfs.emptyLink }}
+            />
+          )
+        }
       </div>
     </div>
   </section>

@@ -1,0 +1,25 @@
+---
+import { collectTags, getPosts, tagSlug, type PostEntry } from '../../../lib/content';
+import TagView from '../../../views/TagView.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = collectTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tag: tag.slug,
+      tagPosts: posts.filter((post) => post.data.tags.some((raw) => tagSlug(raw) === tag.slug)),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  tagPosts: PostEntry[];
+}
+
+const { tag, tagPosts } = Astro.props;
+---
+
+<TagView lang="en" tag={tag} tagPosts={tagPosts} />

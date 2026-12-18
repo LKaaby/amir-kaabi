@@ -1,0 +1,25 @@
+---
+import { entrySlug, findTranslation, getCtfs, type CtfEntry } from '../../../lib/content';
+import CtfDetailView from '../../../views/CtfDetailView.astro';
+
+export async function getStaticPaths() {
+  const ctfs = await getCtfs();
+  const frCtfs = ctfs.filter((ctf) => ctf.data.lang === 'fr');
+  return frCtfs.map((ctf) => ({
+    params: { slug: entrySlug(ctf) },
+    props: {
+      ctf,
+      translation: findTranslation(ctf, ctfs) ?? null,
+    },
+  }));
+}
+
+interface Props {
+  ctf: CtfEntry;
+  translation: CtfEntry | null;
+}
+
+const { ctf, translation } = Astro.props;
+---
+
+<CtfDetailView ctf={ctf} translation={translation} />

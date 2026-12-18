@@ -1,0 +1,64 @@
+---
+import type { Dictionary, Locale } from '../i18n';
+import { ctfPath, entryLang, type CtfEntry } from '../lib/content';
+
+interface Props {
+  ctf: CtfEntry;
+  uiLang: Locale;
+  t: Dictionary;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { ctf, uiLang, t, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+const lang = entryLang(ctf);
+const href = ctfPath(ctf);
+const isOtherLanguage = lang !== uiLang;
+const badge = lang === 'en' ? t.language.enShort : t.language.frShort;
+---
+
+<article
+  class="ctf-card"
+  data-ctf-card
+  data-category={ctf.data.category}
+  data-difficulty={ctf.data.difficulty}
+  data-lang={lang}
+>
+  <div class="ctf-card-top">
+    <span class="chip chip-accent">{t.ctfs.categories[ctf.data.category]}</span>
+    <span class="chip">{t.ctfs.difficulties[ctf.data.difficulty]}</span>
+    <span class="badge" aria-hidden="true">{badge}</span>
+  </div>
+
+  <Heading class="ctf-card-title">
+    <a class="ctf-card-link" href={href}>{ctf.data.title}</a>
+  </Heading>
+
+  <p class="ctf-card-event">
+    <span class="ctf-card-label">{t.ctfs.eventLabel}</span>
+    <span>{ctf.data.event}</span>
+  </p>
+
+  <p class="ctf-card-desc">{ctf.data.description}</p>
+
+  {isOtherLanguage && <p class="ctf-card-lang">{t.language.writtenIn[lang]}</p>}
+
+  <p class="ctf-card-more" aria-hidden="true">
+    <span class="text-link">
+      <span>{t.ctfs.open}</span>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="square"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M5 12h14M13 6l6 6-6 6"></path>
+      </svg>
+    </span>
+  </p>
+</article>

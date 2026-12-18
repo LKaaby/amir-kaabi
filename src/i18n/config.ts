@@ -40,6 +40,11 @@ export function localizePath(path: string, locale: Locale): string {
   return route === '/' ? `/${locale}/` : `/${locale}${route}`;
 }
 
+/** RSS feeds are files, not pages, so they live outside the page path helpers. */
+export function rssPath(locale: Locale): string {
+  return locale === DEFAULT_LOCALE ? '/rss.xml' : `/${locale}/rss.xml`;
+}
+
 export function getLocaleFromPath(pathname: string): Locale {
   const first = normalizePath(pathname).split('/').filter(Boolean)[0];
   return first && isLocale(first) ? first : DEFAULT_LOCALE;

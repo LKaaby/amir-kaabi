@@ -1,0 +1,91 @@
+---
+import ArrowLink from '../components/ArrowLink.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PostRow from '../components/PostRow.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDictionary, localizePath, rssPath, type Locale } from '../i18n';
+import { collectTags, getPosts, tagLabel, tagPath } from '../lib/content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const posts = await getPosts();
+const tags = collectTags(posts);
+const tagsHref = localizePath('/blog/tags/', lang);
+const rssHref = rssPath(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.pages.blog.title} — ${t.site.name}`}
+  description={t.pages.blog.metaDescription}
+>
+  <PageHeader
+    kicker={t.pages.blog.kicker}
+    title={t.pages.blog.title}
+    description={t.pages.blog.description}
+  />
+
+  <section class="section">
+    <div class="container">
+      {
+        posts.length === 0 ? (
+          <EmptyState title={t.blog.emptyTitle} body={t.blog.emptyBody} />
+        ) : (
+          <>
+            <div class="blog-toolbar">
+              {
+                tags.length > 0 && (
+                  <div class="tag-cloud-wrap">
+                    <span class="toolbar-label">{t.blog.tags.label}</span>
+                    <ul class="tag-list tag-cloud">
+                      {tags.map((tag) => (
+                        <li>
+                          <a class="tag-link" href={tagPath(lang, tag.slug)}>
+                            {tagLabel(tag, lang)}
+                            <span class="tag-count">{tag.count}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              }
+
+              <div class="blog-toolbar-links">
+                {tags.length > 0 && <ArrowLink href={tagsHref} label={t.blog.browseTags} />}
+                <a class="text-link" href={rssHref}>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="square"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path>
+                    <circle cx="5" cy="19" r="1.6" fill="currentColor" stroke="none"></circle>
+                  </svg>
+                  <span>{t.rss.label}</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="post-list">
+              {posts.map((post) => (
+                <PostRow post={post} uiLang={lang} t={t} headingLevel="h2" />
+              ))}
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

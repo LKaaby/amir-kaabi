@@ -1,0 +1,132 @@
+---
+import CtfCard from '../components/CtfCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CTF_CATEGORIES, CTF_DIFFICULTIES } from '../data/ctf';
+import { getDictionary, type Locale } from '../i18n';
+import { getCtfs } from '../lib/content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const ctfs = await getCtfs();
+const categories = CTF_CATEGORIES.filter((category) => ctfs.some((ctf) => ctf.data.category === category));
+const difficulties = CTF_DIFFICULTIES.filter((difficulty) =>
+  ctfs.some((ctf) => ctf.data.difficulty === difficulty),
+);
+const initialCount = t.ctfs.countTemplate
+  .replace('{shown}', String(ctfs.length))
+  .replace('{total}', String(ctfs.length));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t.pages.ctfs.title} — ${t.site.name}`}
+  description={t.pages.ctfs.metaDescription}
+>
+  <PageHeader
+    kicker={t.pages.ctfs.kicker}
+    title={t.pages.ctfs.title}
+    description={t.pages.ctfs.description}
+  />
+
+  <section class="section">
+    <div class="container">
+      {
+        ctfs.length === 0 ? (
+          <EmptyState title={t.ctfs.emptyTitle} body={t.ctfs.emptyBody} />
+        ) : (
+          <div class="ctf-archive" data-ctf-archive>
+            <div class="ctf-controls">
+              <div class="filter-groups" role="group" aria-label={t.ctfs.filtersLabel}>
+                <fieldset class="filter-group">
+                  <legend class="filter-legend">{t.ctfs.categoryLabel}</legend>
+                  <div class="filter-chips">
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-ctf-filter="category"
+                      data-value="all"
+                      aria-pressed="true"
+                    >
+                      {t.ctfs.all}
+                    </button>
+                    {categories.map((category) => (
+                      <button
+                        type="button"
+                        class="filter-chip"
+                        data-ctf-filter="category"
+                        data-value={category}
+                        aria-pressed="false"
+                      >
+                        {t.ctfs.categories[category]}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                  <legend class="filter-legend">{t.ctfs.difficultyLabel}</legend>
+                  <div class="filter-chips">
+                    <button
+                      type="button"
+                      class="filter-chip"
+                      data-ctf-filter="difficulty"
+                      data-value="all"
+                      aria-pressed="true"
+                    >
+                      {t.ctfs.all}
+                    </button>
+                    {difficulties.map((difficulty) => (
+                      <button
+                        type="button"
+                        class="filter-chip"
+                        data-ctf-filter="difficulty"
+                        data-value={difficulty}
+                        aria-pressed="false"
+                      >
+                        {t.ctfs.difficulties[difficulty]}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="ctf-status">
+                <p
+                  class="ctf-count"
+                  data-ctf-count
+                  data-template={t.ctfs.countTemplate}
+                  aria-live="polite"
+                >
+                  {initialCount}
+                </p>
+                <button type="button" class="filter-reset" data-ctf-reset hidden>
+                  {t.ctfs.reset}
+                </button>
+              </div>
+            </div>
+
+            <div class="ctf-grid">
+              {ctfs.map((ctf) => <CtfCard ctf={ctf} uiLang={lang} t={t} headingLevel="h2" />)}
+            </div>
+
+            <div class="ctf-no-results" data-ctf-empty hidden>
+              <p class="empty-state-title">{t.ctfs.noResultsTitle}</p>
+              <p class="empty-state-body">{t.ctfs.noResultsBody}</p>
+              <button type="button" class="filter-reset" data-ctf-reset-empty>
+                {t.ctfs.reset}
+              </button>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <script is:inline src="/scripts/ctfs.js" defer></script>
+</BaseLayout>

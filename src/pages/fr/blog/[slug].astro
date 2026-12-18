@@ -1,0 +1,29 @@
+---
+import { entrySlug, findTranslation, getPosts, type PostEntry } from '../../../lib/content';
+import BlogPostView from '../../../views/BlogPostView.astro';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const frPosts = posts.filter((post) => post.data.lang === 'fr');
+  return frPosts.map((post, index) => ({
+    params: { slug: entrySlug(post) },
+    props: {
+      post,
+      newer: frPosts[index - 1] ?? null,
+      older: frPosts[index + 1] ?? null,
+      translation: findTranslation(post, posts) ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  newer: PostEntry | null;
+  older: PostEntry | null;
+  translation: PostEntry | null;
+}
+
+const { post, newer, older, translation } = Astro.props;
+---
+
+<BlogPostView post={post} newer={newer} older={older} translation={translation} />
