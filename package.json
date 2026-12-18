@@ -10,7 +10,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "node scripts/build-search.mjs",
     "preview": "astro preview",
+    "preview:headers": "node scripts/serve-dist.mjs",
     "check": "astro check",
     "new:post": "node scripts/new-post.mjs",
     "astro": "astro"

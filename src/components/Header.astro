@@ -24,6 +24,7 @@ const navItems = [
 const routePath = stripLocale(currentPath);
 const isActive = (href: string): boolean =>
   href === '/' ? routePath === '/' : routePath === href || routePath.startsWith(href);
+const searchHref = localizePath('/search/', lang);
 ---
 
 <a class="skip-link" href="#main">{t.nav.skipToContent}</a>
@@ -31,9 +32,33 @@ const isActive = (href: string): boolean =>
 <header class="site-header" data-site-header>
   <div class="container header-inner">
     <a class="brand" href={localizePath('/', lang)} aria-label={t.a11y.brandHome}>
-      <span class="brand-mark" aria-hidden="true">AK</span>
+      <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">{t.site.name}</span>
     </a>
+
+    <button
+      class="icon-button search-trigger search-trigger-mobile"
+      type="button"
+      aria-label={t.search.open}
+      title={t.search.open}
+      aria-haspopup="dialog"
+      data-search-open
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="square"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="11" cy="11" r="6.5"></circle>
+        <path d="m16 16 4.5 4.5"></path>
+      </svg>
+    </button>
 
     <button
       class="icon-button nav-toggle"
@@ -98,9 +123,116 @@ const isActive = (href: string): boolean =>
       </nav>
 
       <div class="header-tools">
+        <button
+          class="icon-button search-trigger search-trigger-desktop"
+          type="button"
+          aria-label={t.search.open}
+          title={t.search.open}
+          aria-haspopup="dialog"
+          data-search-open
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="square"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="m16 16 4.5 4.5"></path>
+          </svg>
+        </button>
         {languageTargets && <LanguageSwitcher t={t} lang={lang} targets={languageTargets} />}
         <ThemeToggle t={t} />
       </div>
     </div>
   </div>
 </header>
+
+<dialog class="search-dialog" aria-labelledby="search-dialog-title" data-search-dialog>
+  <div
+    class="search-dialog-panel"
+    data-search-root
+    data-search-limit="6"
+    data-search-page={searchHref}
+    data-label-loading={t.search.loading}
+    data-label-results={t.search.resultsCount}
+    data-label-result-one={t.search.resultsOne}
+    data-label-empty-title={t.search.emptyTitle}
+    data-label-empty-body={t.search.emptyBody}
+    data-label-error={t.search.error}
+    data-label-view-all={t.search.viewAll}
+  >
+    <div class="search-dialog-head">
+      <h2 class="search-dialog-title" id="search-dialog-title">{t.search.title}</h2>
+      <button
+        type="button"
+        class="icon-button search-close"
+        aria-label={t.search.close}
+        title={t.search.close}
+        data-search-close
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="square"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form class="search-form" role="search" action={searchHref} method="get" data-search-form>
+      <label class="sr-only" for="search-dialog-input">{t.search.label}</label>
+      <div class="search-field">
+        <svg
+          class="search-field-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="square"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+        <input
+          id="search-dialog-input"
+          class="search-input"
+          type="search"
+          name="q"
+          placeholder={t.search.placeholder}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-search-input
+        />
+      </div>
+    </form>
+
+    <p class="search-hint">{t.search.hint}</p>
+    <p class="search-status" role="status" aria-live="polite" data-search-status></p>
+    <div class="search-feedback" data-search-feedback hidden>
+      <p class="search-feedback-title" data-search-feedback-title></p>
+      <p class="search-feedback-body" data-search-feedback-body></p>
+    </div>
+    <ol class="search-results" data-search-results hidden></ol>
+    <p class="search-more" data-search-more hidden>
+      <a class="text-link" href={searchHref} data-search-view-all>{t.search.viewAll}</a>
+    </p>
+  </div>
+</dialog>

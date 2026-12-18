@@ -25,7 +25,7 @@ export default defineConfig({
         defaultLocale: 'en',
         locales: { en: 'en', fr: 'fr' },
       },
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !/\/search\/?$/.test(page),
     }),
   ],
   markdown: {

@@ -10,7 +10,7 @@ This repository is under active construction.
 
 - Phase 1 (foundation and shell): complete.
 - Phase 2 (content collections, pages, RSS, sitemap, Open Graph images, `new:post`, draft samples): complete.
-- Phase 3 (search, security headers, QA, Lighthouse): pending.
+- Phase 3 (Pagefind search, table of contents, code copy button, Prism token styles, `vercel.json` headers and CSP, QA): complete.
 - Phase 4 (GitHub and Vercel deployment): pending.
 
 All sample content is marked `draft: true` and is excluded from production builds. Until real content is added, the production site shows empty states on the blog, CTF archive, projects and CV pages, and the "no featured projects / posts / challenges" states on the home page.
@@ -43,11 +43,14 @@ The dev server listens on `http://localhost:4321`. Draft content is visible in `
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the Astro dev server with hot reload |
-| `npm run build` | Build the static site into `dist/` (drafts excluded) |
-| `npm run preview` | Serve the production build locally |
+| `npm run dev` | Start the Astro dev server with hot reload (search index is not built in dev) |
+| `npm run build` | Build the static site into `dist/` (drafts excluded), then build the Pagefind index |
+| `npm run preview` | Serve the production build locally without the `vercel.json` headers |
+| `npm run preview:headers` | Serve `dist/` on `http://localhost:4322` with the exact headers and CSP from `vercel.json` |
 | `npm run check` | Run `astro check` (TypeScript and Astro diagnostics) |
 | `npm run new:post -- --title "…"` | Create a new draft blog post file |
+
+To try search, the table of contents and code copy buttons locally, run `npm run build` then `npm run preview:headers` and open `http://localhost:4322/`. Drafts and anything that is not published are not part of the search index.
 
 ## Project structure
 
@@ -58,11 +61,14 @@ public/
   fonts/                 Self-hosted WOFF2 files and their OFL licence texts
   scripts/
     theme-init.js        Render-blocking bootstrap: sets data-theme and data-js before first paint
-    site.js              Theme toggle and mobile navigation (external, defer-loaded)
+    site.js              Theme toggle, mobile navigation and code copy buttons (external, defer-loaded)
+    search.js            Pagefind search UI for the header dialog and the search pages
     ctfs.js              Category and difficulty filters on the CTF archive (progressive enhancement)
   favicon.svg
 scripts/
   new-post.mjs           `npm run new:post` helper
+  build-search.mjs       Runs after `astro build` to build the Pagefind index (`postbuild`)
+  serve-dist.mjs         Local preview server that applies the `vercel.json` headers
 src/
   assets/og/             TTF fonts used only to render Open Graph cards at build time
   components/            Header, Footer, ThemeToggle, LanguageSwitcher, PostRow, ProjectItem, CtfCard, …
@@ -89,6 +95,7 @@ src/
   styles/global.css      Design tokens, themes, fonts and component styles
   views/                 Shared page views rendered by the route files
 astro.config.ts          Astro configuration (site URL, i18n, MDX, sitemap, Prism)
+vercel.json              Security headers, CSP, cache rules and trailing-slash setting for Vercel
 ```
 
 ## Internationalisation
@@ -279,20 +286,51 @@ Edit `src/data/site.ts`:
 
 ## Search
 
-Site search is added in Phase 3 with Pagefind (static index built after `astro build`, search page and header entry point). This section will be updated with the final commands and behaviour.
+Search is powered by [Pagefind](https://pagefind.app), which indexes the built site and generates a static index in `dist/pagefind/`. `npm run build` runs `astro build` and then `scripts/build-search.mjs` automatically as the `postbuild` step, so Vercel builds the index on every deploy with no extra configuration.
+
+- **What is indexed.** Only pages that contain a `data-pagefind-body` element are indexed: published blog posts and published challenge pages. Drafts and unpublished challenges are never built, so they never enter the index. The table of contents, pager, metadata rows and back links are excluded with `data-pagefind-ignore`. If no post or challenge is published yet, the post-build script skips Pagefind and the search UI shows its "search is unavailable" notice.
+- **Languages.** Pagefind detects the page language from `<html lang>` and searches only that language's index. Pages under `/fr/` search French content; English pages search English content. The search pages follow the same rule (`/search/` searches English, `/fr/search/` searches French) and are excluded from the sitemap.
+- **Header dialog.** The magnifier button in the header opens a native `<dialog>` with an input and live results. Press `/` or `Ctrl+K` (`Cmd+K` on macOS) anywhere outside a text field to open it; `Escape`, the close button or a click outside closes it and returns focus to the trigger. The dialog shows the first six results and a "See all results" link to the search page.
+- **Search page.** `/search/` (English) and `/fr/search/` (French) show up to 20 results, keep `?q=` in sync with the input so a search can be shared or reloaded, and show the result count in a polite live region.
+- **Custom UI.** The interface is rendered by `public/scripts/search.js` using the Pagefind JavaScript API (`/pagefind/pagefind.js`), not the default Pagefind UI, so every label comes from the dictionary, the markup matches the rest of the site and no inline styles are needed.
+- **Local testing.** `npm run dev` does not generate the Pagefind index, so search reports that it is unavailable there. Use `npm run build` followed by `npm run preview:headers` to test search, the table of contents and the code copy buttons with the real CSP applied.
+
+### Table of contents and code copy
+
+- Post pages show a "On this page" / "Sur cette page" list built from the post's `h2` and `h3` headings: a sticky column on screens 1024px and wider, and a collapsible block above the article on smaller screens.
+- Every fenced code block gets a "Copy" / "Copier" button added by `public/scripts/site.js`. It uses the Clipboard API and falls back to `execCommand('copy')` when needed, then changes to "Copied" / "Copié" for two seconds. Syntax highlighting is Prism with class-only tokens styled in `global.css` for both themes.
 
 ## Security posture
 
 - No inline scripts, no inline styles and no inline style attributes in the built HTML; CSS is emitted as a single external stylesheet and all scripts are external files under `/scripts/`.
 - Prism is used for syntax highlighting, which emits class names instead of inline styles, so the Content Security Policy can stay at `style-src 'self'`.
-- Scripts and fonts are self-hosted.
+- Scripts and fonts are self-hosted. Search is the only runtime dependency and it is served from the same origin.
+- `vercel.json` applies these headers to every response:
+  - `Content-Security-Policy`: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests`
+  - `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
+  - `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`
+  - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+  - Long-lived immutable caching for `/fonts/`, revalidation for `/scripts/`, `/pagefind/`, `/og/` and `/cv/`.
+- Why the CSP looks like this: Pagefind compiles its WebAssembly index (`'wasm-unsafe-eval'` in `script-src`) and runs its worker from a blob URL (`blob:` in `worker-src`), while reading index files from the same origin (`connect-src 'self'`). The CV viewer embeds a same-origin PDF (`frame-src 'self'`), so framing is limited to the same origin (`frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`) rather than blocked for our own pages too.
+- `vercel.json` also sets `"trailingSlash": true` so Vercel redirects `/about` to `/about/`, matching the canonical URLs, sitemap and hreflang links.
+- `npm run preview:headers` serves `dist/` on `http://localhost:4322` with the same headers and CSP read directly from `vercel.json`, so header behaviour can be checked locally. The HSTS and `upgrade-insecure-requests` directives only take effect over HTTPS in production; on localhost they are ignored by browsers or can be stripped for local checks.
 - Challenge files and drafts: see the publication safeguard above.
 - Secrets are never committed; `.env` and `.env.*` are ignored (`.env.example` is the only exception).
-- Security headers and CSP are configured in `vercel.json` in Phase 3; Pagefind will need `'wasm-unsafe-eval'` in `script-src` and `blob:` in `worker-src`, and the PDF viewer needs `frame-src 'self'`.
+
+## Quality checks
+
+Phase 3 was verified on the built site served through `npm run preview:headers` (with the `vercel.json` CSP applied). The draft samples were temporarily published for the interactive checks because the production build intentionally contains no posts or challenges yet; they were restored to `draft: true` afterwards.
+
+- `npm run check`: 0 errors, 0 warnings, 0 hints.
+- Lighthouse (mobile emulation at 360px, simulated throttling) on the English home, blog, post, CTF archive, CTF detail, about and search pages and the French home and post pages: 100 for Performance, Accessibility, Best Practices and SEO on every page.
+- axe-core (WCAG 2.0/2.1/2.2 A and AA, plus best practices) on 20 English and French pages in dark and light themes, with the search dialog open and the mobile navigation open: 0 violations.
+- Playwright at 1440px and 360px in both themes: header dialog and search pages (per-language results, counts, empty and unavailable states, `?q=` sync), keyboard flow (skip link, `/` and `Ctrl+K` shortcuts, `Escape` closes the dialog and returns focus), theme choice persistence, table of contents links, copy button and clipboard content, CTF filters and spoilers, mobile navigation, no horizontal overflow on any page, and no console errors or CSP violations.
+- Production build with every sample still a draft: 17 pages, no `pagefind/` directory, no sample text in `dist/`, and no inline scripts or inline styles.
 
 ## Deployment
 
-GitHub repository creation, Vercel import, the final URL update in `src/data/site.ts` and live verification are completed in Phase 4.
+The repository is configured for Vercel as a static Astro project: build command `npm run build` (which also builds the Pagefind index via `postbuild`) and output directory `dist`. GitHub repository creation, Vercel import, the final URL update in `src/data/site.ts` and live verification are completed in Phase 4.
 
 ## Planned features not included yet
 

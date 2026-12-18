@@ -57,9 +57,10 @@ function formatSize(bytes: number): string {
   alternates={alternates}
   languageTargets={targets}
 >
+  <article class="ctf-detail" data-pagefind-body>
   <header class="page-header">
     <div class="container">
-      <p class="eyebrow page-eyebrow post-eyebrow">
+      <p class="eyebrow page-eyebrow post-eyebrow" data-pagefind-ignore>
         <span class="eyebrow-mark" aria-hidden="true"></span>
         <a class="eyebrow-link" href={archiveHref}>{t.nav.ctfs}</a>
         <span class="eyebrow-separator" aria-hidden="true">/</span>
@@ -79,7 +80,7 @@ function formatSize(bytes: number): string {
       <div class="detail-main">
         {
           (hasHints || hasSolution) && (
-            <p class="spoiler-note">{t.ctfs.spoilerNote}</p>
+            <p class="spoiler-note" data-pagefind-ignore>{t.ctfs.spoilerNote}</p>
           )
         }
 
@@ -90,7 +91,7 @@ function formatSize(bytes: number): string {
               <div class="spoiler-stack">
                 {ctf.data.hints.map((hint, index) => (
                   <details class="spoiler">
-                    <summary class="spoiler-summary">
+                    <summary class="spoiler-summary" data-pagefind-ignore>
                       <span class="spoiler-label">{t.ctfs.hint} {index + 1}</span>
                       <span class="spoiler-action" aria-hidden="true">
                         <span class="spoiler-show">{t.ctfs.reveal}</span>
@@ -126,7 +127,7 @@ function formatSize(bytes: number): string {
             <section class="challenge-block" aria-labelledby="solution-title">
               <h2 class="block-title" id="solution-title">{t.ctfs.solutionTitle}</h2>
               <details class="spoiler spoiler-solution">
-                <summary class="spoiler-summary">
+                <summary class="spoiler-summary" data-pagefind-ignore>
                   <span class="spoiler-label">{t.ctfs.solutionToggle}</span>
                   <span class="spoiler-action" aria-hidden="true">
                     <span class="spoiler-show">{t.ctfs.reveal}</span>
@@ -147,7 +148,13 @@ function formatSize(bytes: number): string {
                     </svg>
                   </span>
                 </summary>
-                <div class="spoiler-body prose">
+                <div
+                  class="spoiler-body prose"
+                  data-copy-labels
+                  data-copy-label={t.code.copy}
+                  data-copied-label={t.code.copied}
+                  data-copy-error-label={t.code.copyError}
+                >
                   <Content />
                 </div>
               </details>
@@ -155,7 +162,7 @@ function formatSize(bytes: number): string {
           )
         }
 
-        <p class="detail-back">
+        <p class="detail-back" data-pagefind-ignore>
           <ArrowLink href={archiveHref} label={t.ctfs.back} />
         </p>
       </div>
@@ -223,4 +230,5 @@ function formatSize(bytes: number): string {
       </aside>
     </div>
   </section>
+  </article>
 </BaseLayout>

@@ -119,6 +119,93 @@
     });
   }
 
+  function initCodeCopy() {
+    var blocks = Array.prototype.slice.call(document.querySelectorAll('.prose pre'));
+    if (blocks.length === 0) return;
+
+    function legacyCopy(text) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.className = 'copy-helper';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      var legacyDocument = /** @type {any} */ (document);
+      try {
+        ok = legacyDocument.execCommand('copy');
+      } catch (error) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          if (legacyCopy(text)) return;
+          throw error;
+        }
+      }
+      if (legacyCopy(text)) return;
+      throw new Error('copy failed');
+    }
+
+    blocks.forEach(function (pre) {
+      if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
+
+      var holder = pre.closest('[data-copy-labels]');
+      var labels = {
+        copy: (holder && holder.getAttribute('data-copy-label')) || 'Copy',
+        copied: (holder && holder.getAttribute('data-copied-label')) || 'Copied',
+        error: (holder && holder.getAttribute('data-copy-error-label')) || 'Copy failed',
+      };
+
+      var wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'code-copy';
+      button.textContent = labels.copy;
+      button.setAttribute('aria-live', 'polite');
+      button.setAttribute('data-code-copy', '');
+
+      var resetTimer = 0;
+
+      button.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var text = (code || pre).textContent || '';
+        copyText(text)
+          .then(
+            function () {
+              button.textContent = labels.copied;
+              button.classList.add('is-copied');
+            },
+            function () {
+              button.textContent = labels.error;
+            },
+          )
+          .then(function () {
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(function () {
+              button.textContent = labels.copy;
+              button.classList.remove('is-copied');
+            }, 2000);
+          });
+      });
+
+      wrapper.appendChild(button);
+    });
+  }
+
   initThemeToggle();
   initSiteNav();
+  initCodeCopy();
 })();
