@@ -60,7 +60,7 @@ public/
   ctfs/files/<slug>/     Downloadable CTF files for published challenges only
   fonts/                 Self-hosted WOFF2 files and their OFL licence texts
   scripts/
-    theme-init.js        Render-blocking bootstrap: sets data-theme and data-js before first paint
+    theme-init.js        Render-blocking bootstrap: sets data-theme, data-js and entrance state before first paint
     site.js              Theme toggle, mobile navigation and code copy buttons (external, defer-loaded)
     search.js            Pagefind search UI for the header dialog and the search pages
     ctfs.js              Category and difficulty filters on the CTF archive (progressive enhancement)
@@ -300,6 +300,17 @@ Search is powered by [Pagefind](https://pagefind.app), which indexes the built s
 - Post pages show a "On this page" / "Sur cette page" list built from the post's `h2` and `h3` headings: a sticky column on screens 1024px and wider, and a collapsible block above the article on smaller screens.
 - Every fenced code block gets a "Copy" / "Copier" button added by `public/scripts/site.js`. It uses the Clipboard API and falls back to `execCommand('copy')` when needed, then changes to "Copied" / "Copié" for two seconds. Syntax highlighting is Prism with class-only tokens styled in `global.css` for both themes.
 
+## Motion and navigation feedback
+
+All motion is short, functional and disabled or reduced when the visitor prefers reduced motion.
+
+- **First visit and reloads.** `public/scripts/theme-init.js` adds `data-enter` to `<html>` when a page is loaded directly, and CSS slides `main` up by 6px over 280ms. This is transform-only so it never delays Largest Contentful Paint. Internal navigations skip this entrance because the view transition handles them instead.
+- **Page-to-page navigation.** `@view-transition { navigation: auto; }` in `global.css` enables cross-document view transitions where the browser supports them (Chrome, Edge, Safari): the outgoing page fades and lifts slightly, the incoming page fades in from 8px below, and the header keeps a stable `view-transition-name` so it does not flicker while tabs/pages change. Browsers without support fall back to an instant navigation with no JavaScript.
+- **Loading bar.** A 2px accent progress bar (`.route-progress`, `aria-hidden`) sits at the top of the viewport. `initPageTransitions()` in `site.js` starts it on same-origin link clicks and GET form submissions (skipping hash links, downloads, `target="_blank"`, external links, modifier-key clicks and static file downloads), and stores a timestamp in `sessionStorage`. The next page plays a short completion animation from that timestamp; `pageshow` clears it when a page is restored from the back/forward cache.
+- **Returning to the browser tab.** When the tab becomes visible again after at least 600ms away, `main` plays a 240ms opacity/3px lift with the Web Animations API, unless reduced motion is enabled.
+- **Search results** animate in with a 200ms rise and a 25ms stagger per item (up to six items).
+- **Reduced motion.** Under `prefers-reduced-motion: reduce`, view transitions, the page entrance, search result animations and the tab-return animation are turned off; the loading bar becomes a static bar without animation. No inline scripts or styles are involved.
+
 ## Security posture
 
 - No inline scripts, no inline styles and no inline style attributes in the built HTML; CSS is emitted as a single external stylesheet and all scripts are external files under `/scripts/`.
@@ -326,6 +337,7 @@ Phase 3 was verified on the built site served through `npm run preview:headers` 
 - Lighthouse (mobile emulation at 360px, simulated throttling) on the English home, blog, post, CTF archive, CTF detail, about and search pages and the French home and post pages: 100 for Performance, Accessibility, Best Practices and SEO on every page.
 - axe-core (WCAG 2.0/2.1/2.2 A and AA, plus best practices) on 20 English and French pages in dark and light themes, with the search dialog open and the mobile navigation open: 0 violations.
 - Playwright at 1440px and 360px in both themes: header dialog and search pages (per-language results, counts, empty and unavailable states, `?q=` sync), keyboard flow (skip link, `/` and `Ctrl+K` shortcuts, `Escape` closes the dialog and returns focus), theme choice persistence, table of contents links, copy button and clipboard content, CTF filters and spoilers, mobile navigation, no horizontal overflow on any page, and no console errors or CSP violations.
+- Motion checks (Playwright): initial `page-enter` on direct visits and reloads, no entrance stacking on internal navigation, loading bar `is-loading` → `is-done` states and clearing, cross-document `pagereveal` view transition firing on internal links, loading bar not starting on skip links, external links or PDFs, search result animation, tab-return animation after simulated visibility change, mobile 360px bar/overflow, reduced-motion fallbacks (animations off, static bar), and no console errors.
 - Production build with every sample still a draft: 17 pages, no `pagefind/` directory, `search-index.json` set to unavailable, no sample text in `dist/`, and no inline scripts or inline styles.
 - Live checks on https://amir-kaabi.vercel.app (only drafts exist, so no content pages are published):
   - Lighthouse mobile at 360px on the home, blog, CTF archive, projects, about, CV and search pages in English and the home, about and search pages in French: 100 for Performance, Accessibility, Best Practices and SEO on every page.

@@ -129,6 +129,7 @@ const rssUrl = new URL(rssPath(lang), site).href;
     <meta name="twitter:image:alt" content={ogImageAlt} />
   </head>
   <body id="top" class={bodyClass}>
+    <div class="route-progress" aria-hidden="true" data-route-progress></div>
     <Header lang={lang} t={t} currentPath={currentPath} languageTargets={resolvedTargets} />
     <main id="main" tabindex="-1">
       <slot />

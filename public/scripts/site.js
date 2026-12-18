@@ -205,7 +205,131 @@
     });
   }
 
+  function initPageTransitions() {
+    var root = document.documentElement;
+    var main = document.getElementById('main');
+    var bar = document.querySelector('[data-route-progress]');
+    var ARRIVAL_KEY = 'route-arrival';
+    var ARRIVAL_MAX_AGE = 15000;
+    var doneTimer = 0;
+
+    function markArrival() {
+      try {
+        window.sessionStorage.setItem(ARRIVAL_KEY, String(Date.now()));
+      } catch (error) {
+        // Storage can be unavailable in private modes; the bar still runs on this page.
+      }
+    }
+
+    function consumeArrival() {
+      try {
+        var raw = window.sessionStorage.getItem(ARRIVAL_KEY);
+        window.sessionStorage.removeItem(ARRIVAL_KEY);
+        var at = Number(raw);
+        return at > 0 && Date.now() - at < ARRIVAL_MAX_AGE;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function clearBar() {
+      if (!bar) return;
+      window.clearTimeout(doneTimer);
+      bar.classList.remove('is-loading', 'is-done');
+    }
+
+    function startBar() {
+      if (!bar) return;
+      window.clearTimeout(doneTimer);
+      bar.classList.remove('is-done', 'is-loading');
+      void bar.offsetWidth;
+      bar.classList.add('is-loading');
+      markArrival();
+    }
+
+    if (bar) {
+      if (consumeArrival()) {
+        bar.classList.add('is-done');
+        doneTimer = window.setTimeout(function () {
+          bar.classList.remove('is-done');
+        }, 520);
+      }
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) clearBar();
+      });
+    }
+    root.removeAttribute('data-arrival');
+    window.setTimeout(function () {
+      root.removeAttribute('data-enter');
+    }, 700);
+
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!(event.target instanceof Element)) return;
+      var link = event.target.closest('a[href]');
+      if (!link) return;
+      if (link.hasAttribute('download') || link.hasAttribute('data-no-progress')) return;
+      var linkTarget = link.getAttribute('target');
+      if (linkTarget && linkTarget !== '_self') return;
+      var href = link.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#') return;
+      var url;
+      try {
+        url = new URL(link.href, window.location.href);
+      } catch (error) {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+      if (/\.(?:pdf|xml|json|png|jpe?g|svg|webp|avif|gif|zip|txt)$/i.test(url.pathname)) return;
+      startBar();
+    });
+
+    document.addEventListener('submit', function (event) {
+      if (event.defaultPrevented) return;
+      var form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (form.hasAttribute('data-no-progress')) return;
+      var formTarget = form.getAttribute('target');
+      if (formTarget && formTarget !== '_self') return;
+      var method = (form.getAttribute('method') || 'get').toLowerCase();
+      if (method !== 'get') return;
+      var action = form.getAttribute('action') || window.location.href;
+      var url;
+      try {
+        url = new URL(action, window.location.href);
+      } catch (error) {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      startBar();
+    });
+
+    if (main && typeof main.animate === 'function') {
+      var hiddenAt = 0;
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          hiddenAt = Date.now();
+          return;
+        }
+        var away = hiddenAt ? Date.now() - hiddenAt : 0;
+        hiddenAt = 0;
+        if (away < 600 || reduceMotion.matches) return;
+        main.animate(
+          [
+            { opacity: 0.86, transform: 'translateY(3px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+      });
+    }
+  }
+
   initThemeToggle();
   initSiteNav();
   initCodeCopy();
+  initPageTransitions();
 })();
