@@ -67,12 +67,12 @@ const ogImage = `/og/posts/${lang}/${slug}.png`;
   >
     <header class="page-header post-header">
       <div class="container">
-        <p class="eyebrow page-eyebrow post-eyebrow" data-pagefind-ignore>
-          <span class="eyebrow-mark" aria-hidden="true"></span>
-          <a class="eyebrow-link" href={blogHref}>{t.nav.blog}</a>
-          <span class="eyebrow-separator" aria-hidden="true">/</span>
+        <p class="post-crumb" data-pagefind-ignore>
+          <a href={blogHref}>{t.nav.blog}</a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
           <span class="badge" aria-hidden="true">{badge}</span>
-          <span class="post-eyebrow-meta">{minutes} {t.blog.readTime}</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span>{minutes} {t.blog.readTime}</span>
         </p>
 
         <h1 class="page-title post-title">{post.data.title}</h1>

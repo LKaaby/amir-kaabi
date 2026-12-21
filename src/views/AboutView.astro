@@ -29,12 +29,7 @@ const cvHref = localizePath('/cv/', lang);
 
   <section class="section" aria-labelledby="about-bio-title">
     <div class="container split">
-      <SectionIntro
-        index={t.about.sections.bio.index}
-        label={t.about.sections.bio.label}
-        title={t.about.sections.bio.title}
-        titleId="about-bio-title"
-      />
+      <SectionIntro title={t.about.sections.bio.title} titleId="about-bio-title" />
       <div class="split-body">
         <div class="prose about-bio">
           {content.bio.map((paragraph) => <p>{paragraph}</p>)}
@@ -49,8 +44,6 @@ const cvHref = localizePath('/cv/', lang);
   <section class="section" aria-labelledby="about-timeline-title">
     <div class="container split">
       <SectionIntro
-        index={t.about.sections.timeline.index}
-        label={t.about.sections.timeline.label}
         title={t.about.sections.timeline.title}
         intro={t.about.sections.timeline.intro}
         titleId="about-timeline-title"
@@ -66,7 +59,7 @@ const cvHref = localizePath('/cv/', lang);
                 </div>
                 <p class="timeline-org">
                   <span>{item.org}</span>
-                  {item.period && <span class="timeline-period"> · {item.period}</span>}
+                  {item.period && <span class="timeline-period">{item.period}</span>}
                 </p>
                 <p class="timeline-desc">{item.description}</p>
               </li>

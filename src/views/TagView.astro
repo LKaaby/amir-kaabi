@@ -30,7 +30,7 @@ const countText =
   posts.length === 1
     ? t.blog.tags.postCountOne
     : t.blog.tags.postCount.replace('{count}', String(posts.length));
-const description = `${countText} · ${t.blog.tags.description}`;
+const description = `${countText}. ${t.blog.tags.description}`;
 const tagsHref = localizePath('/blog/tags/', lang);
 const blogHref = localizePath('/blog/', lang);
 const rssHref = rssPath(lang);

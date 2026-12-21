@@ -17,10 +17,7 @@ const fr = getDictionary('fr');
   <section class="not-found" aria-labelledby="not-found-title">
     <div class="container not-found-grid">
       <div class="not-found-main">
-        <p class="eyebrow page-eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true"></span>
-          <span>{t.notFound.label}</span>
-        </p>
+        <p class="page-tab">{t.notFound.label}</p>
         <h1 class="page-title" id="not-found-title">{t.notFound.title}</h1>
         <p class="page-description">{t.notFound.body}</p>
         <div class="not-found-actions">
@@ -30,28 +27,10 @@ const fr = getDictionary('fr');
       </div>
 
       <aside class="not-found-alt" lang="fr" aria-labelledby="not-found-fr-title">
-        <p class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true"></span>
-          <span>{fr.notFound.label}</span>
-        </p>
+        <p class="page-tab">{fr.notFound.label}</p>
         <h2 class="not-found-alt-title" id="not-found-fr-title">{fr.notFound.title}</h2>
         <p class="not-found-alt-body">{fr.notFound.body}</p>
-        <a class="text-link" href="/fr/">
-          <span>{fr.notFound.home}</span>
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="square"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </a>
+        <a class="text-link" href="/fr/">{fr.notFound.home}</a>
       </aside>
     </div>
   </section>

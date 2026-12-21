@@ -94,13 +94,20 @@ const rssUrl = new URL(rssPath(lang), site).href;
         <link rel="alternate" hreflang="x-default" href={defaultAlternate} />
       )
     }
-    <meta name="theme-color" content="#0b0f0d" />
+    <meta name="theme-color" content="#13181b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={t.rss.title} href={rssUrl} />
     <link
       rel="preload"
-      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      href="/fonts/archivo-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/source-serif-4-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin

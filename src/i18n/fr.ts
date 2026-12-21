@@ -3,7 +3,7 @@ import type { Dictionary } from './en';
 export const fr: Dictionary = {
   site: {
     name: 'Amir Kaabi',
-    role: 'Ingénieur sécurité · Auteur de CTF · Ingénieur logiciel indépendant',
+    role: 'Ingénieur sécurité, auteur de CTF et ingénieur logiciel indépendant',
     location: 'Tunis, Tunisie',
     description:
       'Portfolio, blog et archive CTF d’Amir Kaabi, ingénieur sécurité et ingénieur logiciel indépendant à Tunis, en Tunisie.',
@@ -59,16 +59,18 @@ export const fr: Dictionary = {
       { label: 'Basé à', value: 'Tunis, Tunisie' },
       { label: 'Actuellement', value: 'Master professionnel (SSII), ISI Ariana' },
       { label: 'CTF', value: 'Auteur de challenges, Securinets ISI' },
-      { label: 'Expérience', value: 'Déploiement SOC, Vectorys Tunisie · Placement, TUNCERT' },
+      { label: 'Expérience', value: 'Déploiement SOC chez Vectorys Tunisie ; placement chez TUNCERT' },
     ],
     actions: {
       projects: 'Voir les projets',
       background: 'Mon parcours',
     },
+    index: {
+      heading: 'Sommaire',
+      intro: 'Projets, articles, challenges CTF et parcours, réunis au même endroit.',
+    },
     sections: {
       work: {
-        index: '01',
-        label: 'Sélection',
         title: 'Projets à la une',
         intro:
           'Quelques projets que j’ai conçus et développés. Chaque entrée présente ce que fait le projet, sa stack et les liens pour le découvrir.',
@@ -78,8 +80,6 @@ export const fr: Dictionary = {
         emptyLink: 'Voir tous les projets',
       },
       writing: {
-        index: '02',
-        label: 'Articles',
         title: 'Derniers articles',
         intro: 'Notes sur l’ingénierie sécurité, le développement logiciel et la création de challenges CTF.',
         emptyTitle: 'Aucun article pour le moment',
@@ -87,8 +87,6 @@ export const fr: Dictionary = {
         emptyLink: 'Visiter le blog',
       },
       ctfs: {
-        index: '03',
-        label: 'Archive CTF',
         title: 'Challenges',
         intro:
           'Je conçois des challenges CTF avec Securinets ISI. Les challenges publics et leurs solutions ne sont publiés ici qu’une fois l’événement terminé.',
@@ -210,10 +208,8 @@ export const fr: Dictionary = {
   },
   about: {
     sections: {
-      bio: { index: '01', label: 'Profil', title: 'Parcours' },
+      bio: { title: 'Parcours' },
       timeline: {
-        index: '02',
-        label: 'Étapes',
         title: 'Chronologie',
         intro: 'Formation, expérience en sécurité et création de challenges CTF.',
       },

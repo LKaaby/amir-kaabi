@@ -34,7 +34,7 @@
         button.setAttribute('title', label);
       });
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', isDark ? '#0b0f0d' : '#f6f8f6');
+      if (meta) meta.setAttribute('content', isDark ? '#13181b' : '#eff0eb');
     }
 
     function applyTheme(theme, persist) {

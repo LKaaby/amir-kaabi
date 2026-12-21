@@ -1,7 +1,6 @@
 ---
 import ArrowLink from '../components/ArrowLink.astro';
 import CtfCard from '../components/CtfCard.astro';
-import EmptyState from '../components/EmptyState.astro';
 import PostRow from '../components/PostRow.astro';
 import ProjectItem from '../components/ProjectItem.astro';
 import SectionIntro from '../components/SectionIntro.astro';
@@ -18,9 +17,44 @@ const t = getDictionary(lang);
 const { work, writing, ctfs } = t.home.sections;
 
 const projectsHref = localizePath('/projects/', lang);
-const backgroundHref = localizePath('/about/', lang);
 const blogHref = localizePath('/blog/', lang);
 const ctfsHref = localizePath('/ctfs/', lang);
+const aboutHref = localizePath('/about/', lang);
+const cvHref = localizePath('/cv/', lang);
+const backgroundHref = aboutHref;
+
+const indexEntries = [
+  {
+    href: projectsHref,
+    title: t.pages.projects.title,
+    tag: t.pages.projects.kicker,
+    description: t.pages.projects.description,
+  },
+  {
+    href: blogHref,
+    title: t.pages.blog.title,
+    tag: t.pages.blog.kicker,
+    description: t.pages.blog.description,
+  },
+  {
+    href: ctfsHref,
+    title: t.pages.ctfs.title,
+    tag: t.pages.ctfs.kicker,
+    description: t.pages.ctfs.description,
+  },
+  {
+    href: aboutHref,
+    title: t.pages.about.title,
+    tag: t.pages.about.kicker,
+    description: t.pages.about.description,
+  },
+  {
+    href: cvHref,
+    title: t.pages.cv.title,
+    tag: 'PDF',
+    description: t.pages.cv.description,
+  },
+];
 
 const projectsAll = (await getProjects()).filter((project) => project.data.lang === lang);
 const featuredProjects = (
@@ -66,105 +100,86 @@ const featuredCtfs = (
     </div>
   </section>
 
-  <section class="section" aria-labelledby="work-title">
-    <div class="container split">
-      <SectionIntro
-        index={work.index}
-        label={work.label}
-        title={work.title}
-        intro={work.intro}
-        titleId="work-title"
-      />
-      <div class="split-body">
+  <section class="site-index" aria-labelledby="index-title">
+    <div class="container">
+      <h2 class="index-heading" id="index-title">{t.home.index.heading}</h2>
+      <p class="index-intro">{t.home.index.intro}</p>
+      <ul class="index-list">
         {
-          featuredProjects.length > 0 ? (
-            <>
-              <div class="project-list">
-                {featuredProjects.map((project) => (
-                  <ProjectItem project={project} uiLang={lang} t={t} headingLevel="h3" />
-                ))}
-              </div>
-              <p class="section-more">
-                <ArrowLink href={projectsHref} label={work.emptyLink} />
-              </p>
-            </>
-          ) : (
-            <EmptyState
-              title={work.emptyTitle}
-              body={work.emptyBody}
-              link={{ href: projectsHref, label: work.emptyLink }}
-            />
-          )
+          indexEntries.map((entry) => (
+            <li class="index-row">
+              <a class="index-link" href={entry.href}>
+                <span class="index-head">
+                  <span class="index-title">{entry.title}</span>
+                  <span class="index-leader" aria-hidden="true"></span>
+                  <span class="index-tag">{entry.tag}</span>
+                </span>
+                <span class="index-desc">{entry.description}</span>
+              </a>
+            </li>
+          ))
         }
-      </div>
+      </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="writing-title">
-    <div class="container split">
-      <SectionIntro
-        index={writing.index}
-        label={writing.label}
-        title={writing.title}
-        intro={writing.intro}
-        titleId="writing-title"
-      />
-      <div class="split-body">
-        {
-          posts.length > 0 ? (
-            <>
-              <div class="post-list">
-                {posts.map((post) => (
-                  <PostRow post={post} uiLang={lang} t={t} headingLevel="h3" />
-                ))}
-              </div>
-              <p class="section-more">
-                <ArrowLink href={blogHref} label={writing.emptyLink} />
-              </p>
-            </>
-          ) : (
-            <EmptyState
-              title={writing.emptyTitle}
-              body={writing.emptyBody}
-              link={{ href: blogHref, label: writing.emptyLink }}
-            />
-          )
-        }
-      </div>
-    </div>
-  </section>
+  {
+    featuredProjects.length > 0 && (
+      <section class="section" aria-labelledby="work-title">
+        <div class="container split">
+          <SectionIntro title={work.title} intro={work.intro} titleId="work-title" />
+          <div class="split-body">
+            <div class="project-list">
+              {featuredProjects.map((project) => (
+                <ProjectItem project={project} uiLang={lang} t={t} headingLevel="h3" />
+              ))}
+            </div>
+            <p class="section-more">
+              <ArrowLink href={projectsHref} label={work.emptyLink} />
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
-  <section class="section" aria-labelledby="ctfs-title">
-    <div class="container split">
-      <SectionIntro
-        index={ctfs.index}
-        label={ctfs.label}
-        title={ctfs.title}
-        intro={ctfs.intro}
-        titleId="ctfs-title"
-      />
-      <div class="split-body">
-        {
-          featuredCtfs.length > 0 ? (
-            <>
-              <div class="ctf-grid">
-                {featuredCtfs.map((ctf) => (
-                  <CtfCard ctf={ctf} uiLang={lang} t={t} headingLevel="h3" />
-                ))}
-              </div>
-              <p class="section-more">
-                <ArrowLink href={ctfsHref} label={ctfs.emptyLink} />
-              </p>
-            </>
-          ) : (
-            <EmptyState
-              title={ctfs.emptyTitle}
-              body={ctfs.emptyBody}
-              link={{ href: ctfsHref, label: ctfs.emptyLink }}
-            />
-          )
-        }
-      </div>
-    </div>
-  </section>
+  {
+    posts.length > 0 && (
+      <section class="section" aria-labelledby="writing-title">
+        <div class="container split">
+          <SectionIntro title={writing.title} intro={writing.intro} titleId="writing-title" />
+          <div class="split-body">
+            <div class="post-list">
+              {posts.map((post) => (
+                <PostRow post={post} uiLang={lang} t={t} headingLevel="h3" />
+              ))}
+            </div>
+            <p class="section-more">
+              <ArrowLink href={blogHref} label={writing.emptyLink} />
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    featuredCtfs.length > 0 && (
+      <section class="section" aria-labelledby="ctfs-title">
+        <div class="container split">
+          <SectionIntro title={ctfs.title} intro={ctfs.intro} titleId="ctfs-title" />
+          <div class="split-body">
+            <div class="ctf-grid">
+              {featuredCtfs.map((ctf) => (
+                <CtfCard ctf={ctf} uiLang={lang} t={t} headingLevel="h3" />
+              ))}
+            </div>
+            <p class="section-more">
+              <ArrowLink href={ctfsHref} label={ctfs.emptyLink} />
+            </p>
+          </div>
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>

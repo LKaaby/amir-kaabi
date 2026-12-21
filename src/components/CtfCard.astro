@@ -44,21 +44,6 @@ const badge = lang === 'en' ? t.language.enShort : t.language.frShort;
   {isOtherLanguage && <p class="ctf-card-lang">{t.language.writtenIn[lang]}</p>}
 
   <p class="ctf-card-more" aria-hidden="true">
-    <span class="text-link">
-      <span>{t.ctfs.open}</span>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="square"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 12h14M13 6l6 6-6 6"></path>
-      </svg>
-    </span>
+    <span class="text-link">{t.ctfs.open}</span>
   </p>
 </article>

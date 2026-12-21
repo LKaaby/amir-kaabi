@@ -45,22 +45,18 @@ const tags = post.data.tags
     <div class="post-row-meta">
       <span class="badge" aria-hidden="true">{badge}</span>
       {isOtherLanguage && <span class="post-row-lang">{t.language.writtenIn[lang]}</span>}
-      <span class="meta-dot" aria-hidden="true">·</span>
       <span>{readingTime(post)} {t.blog.readTime}</span>
       {
         linkTags && tags.length > 0 && (
-          <>
-            <span class="meta-dot" aria-hidden="true">·</span>
-            <ul class="tag-list" aria-label={t.blog.tags.label}>
-              {tags.map((tag) => (
-                <li>
-                  <a class="tag-link" href={tagPath(uiLang, tag.slug)}>
-                    {tag.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul class="tag-list" aria-label={t.blog.tags.label}>
+            {tags.map((tag) => (
+              <li>
+                <a class="tag-link" href={tagPath(uiLang, tag.slug)}>
+                  {tag.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         )
       }
     </div>

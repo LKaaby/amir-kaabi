@@ -60,12 +60,11 @@ function formatSize(bytes: number): string {
   <article class="ctf-detail" data-pagefind-body>
   <header class="page-header">
     <div class="container">
-      <p class="eyebrow page-eyebrow post-eyebrow" data-pagefind-ignore>
-        <span class="eyebrow-mark" aria-hidden="true"></span>
-        <a class="eyebrow-link" href={archiveHref}>{t.nav.ctfs}</a>
-        <span class="eyebrow-separator" aria-hidden="true">/</span>
+      <p class="post-crumb" data-pagefind-ignore>
+        <a href={archiveHref}>{t.nav.ctfs}</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
         <span>{category}</span>
-        <span class="eyebrow-separator" aria-hidden="true">/</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
         <span>{difficulty}</span>
         <span class="badge" aria-hidden="true">{badge}</span>
       </p>

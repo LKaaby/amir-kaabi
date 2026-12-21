@@ -49,7 +49,7 @@ export const GET: APIRoute = async ({ props }) => {
   if (data.kind === 'default') {
     const t = getDictionary(data.lang);
     content = {
-      eyebrow: data.lang === 'fr' ? 'Portfolio · Blog · Archive CTF' : 'Portfolio · Blog · CTF archive',
+      eyebrow: data.lang === 'fr' ? 'Portfolio, blog et archive CTF' : 'Portfolio, blog and CTF archive',
       title: t.site.role,
       footerLeft: t.site.location,
       footerRight: host,
@@ -57,7 +57,7 @@ export const GET: APIRoute = async ({ props }) => {
   } else if (data.kind === 'post') {
     const t = getDictionary(data.entry.data.lang);
     content = {
-      eyebrow: `${t.nav.blog} · ${formatDate(data.entry.data.pubDate, data.entry.data.lang)}`,
+      eyebrow: `${t.nav.blog} / ${formatDate(data.entry.data.pubDate, data.entry.data.lang)}`,
       title: data.entry.data.title,
       footerLeft: t.site.name,
       footerRight: host,
@@ -65,9 +65,9 @@ export const GET: APIRoute = async ({ props }) => {
   } else {
     const t = getDictionary(data.entry.data.lang);
     content = {
-      eyebrow: `${t.nav.ctfs} · ${t.ctfs.categories[data.entry.data.category]} · ${t.ctfs.difficulties[data.entry.data.difficulty]}`,
+      eyebrow: `${t.nav.ctfs} / ${t.ctfs.categories[data.entry.data.category]} / ${t.ctfs.difficulties[data.entry.data.difficulty]}`,
       title: data.entry.data.title,
-      footerLeft: `${t.ctfs.eventLabel} · ${data.entry.data.event}`,
+      footerLeft: `${t.ctfs.eventLabel} / ${data.entry.data.event}`,
       footerRight: host,
     };
   }

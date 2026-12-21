@@ -1,7 +1,7 @@
 export const en = {
   site: {
     name: 'Amir Kaabi',
-    role: 'Security Engineer · CTF Author · Freelance Software Engineer',
+    role: 'Security engineer, CTF author and freelance software engineer',
     location: 'Tunis, Tunisia',
     description:
       'Portfolio, blog and CTF archive of Amir Kaabi, security engineer and freelance software engineer in Tunis, Tunisia.',
@@ -57,16 +57,18 @@ export const en = {
       { label: 'Based in', value: 'Tunis, Tunisia' },
       { label: 'Currently', value: "Professional Master's (SSII), ISI Ariana" },
       { label: 'CTF', value: 'Challenge author, Securinets ISI' },
-      { label: 'Experience', value: 'SOC deployment, Vectorys Tunisie · Placement, TUNCERT' },
+      { label: 'Experience', value: 'SOC deployment at Vectorys Tunisie; placement at TUNCERT' },
     ],
     actions: {
       projects: 'View projects',
       background: 'My background',
     },
+    index: {
+      heading: 'Contents',
+      intro: 'Projects, writing, CTF challenges and background, collected in one place.',
+    },
     sections: {
       work: {
-        index: '01',
-        label: 'Selected work',
         title: 'Featured projects',
         intro:
           "A few things I've designed and built. Each entry lists what the project does, the stack behind it and where to find it.",
@@ -76,8 +78,6 @@ export const en = {
         emptyLink: 'Browse all projects',
       },
       writing: {
-        index: '02',
-        label: 'Writing',
         title: 'Latest posts',
         intro: 'Notes on security engineering, software and authoring CTF challenges.',
         emptyTitle: 'No posts yet',
@@ -85,8 +85,6 @@ export const en = {
         emptyLink: 'Visit the blog',
       },
       ctfs: {
-        index: '03',
-        label: 'CTF archive',
         title: 'Challenges',
         intro:
           'I author CTF challenges with Securinets ISI. Public challenges and their solutions are published here only after the event has ended.',
@@ -207,10 +205,8 @@ export const en = {
   },
   about: {
     sections: {
-      bio: { index: '01', label: 'Profile', title: 'Background' },
+      bio: { title: 'Background' },
       timeline: {
-        index: '02',
-        label: 'Path',
         title: 'Timeline',
         intro: 'Education, security work and CTF authoring.',
       },

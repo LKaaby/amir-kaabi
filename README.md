@@ -13,7 +13,7 @@ This repository is under active construction.
 - Phase 3 (Pagefind search, table of contents, code copy button, Prism token styles, `vercel.json` headers and CSP, QA): complete.
 - Phase 4 (GitHub and Vercel deployment): complete. The public repository is `LKaaby/amir-kaabi` and every push to `main` deploys to production through the Vercel Git integration.
 
-All sample content is marked `draft: true` and is excluded from production builds. Until real content is added, the production site shows empty states on the blog, CTF archive, projects and CV pages, and the "no featured projects / posts / challenges" states on the home page.
+All sample content is marked `draft: true` and is excluded from production builds. Until real content is added, the production site shows empty states on the blog, CTF archive, projects and CV pages. The home page leads with the profile and an index of the site, and only renders the featured projects, latest posts and challenges sections once entries are published.
 
 ## Stack
 
@@ -23,7 +23,7 @@ All sample content is marked `draft: true` and is excluded from production build
 - [Pagefind](https://pagefind.app) for static site search
 - `satori` + `@resvg/resvg-js` to render Open Graph PNG cards at build time
 - Plain CSS with custom properties (no UI framework)
-- Self-hosted fonts: IBM Plex Sans (text and headings) and JetBrains Mono (labels, metadata and code), SIL Open Font License
+- Self-hosted fonts: Archivo (headings and interface), Source Serif 4 (reading and lead copy) and JetBrains Mono (code), SIL Open Font License
 
 ## Requirements
 
@@ -105,6 +105,25 @@ vercel.json              Security headers, CSP, cache rules and trailing-slash s
 - Every page emits `canonical`, `hreflang` (`en`, `fr`, `x-default`) and matching Open Graph locale tags.
 - All interface copy lives in `src/i18n/en.ts` and `src/i18n/fr.ts`. `fr.ts` is typed as `Dictionary`, so a missing or renamed French key fails type checking.
 - The language switcher links to the equivalent page in the other locale. On a single-language post or challenge, it links to the translated entry if one exists (same `translationKey`) and otherwise to that language's blog or CTF archive index.
+
+## Design
+
+The site follows a "field dossier" direction: paper-and-ink surfaces, an index-style home page, tabular metadata and one signal colour (cobalt ink) with a red stamp reserved for markers.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| Background | `#eff0eb` | `#13181b` |
+| Surface | `#f8f8f4` | `#1a2125` |
+| Text | `#15191b` | `#e9e9e1` |
+| Muted | `#545e5a` | `#9da7a3` |
+| Accent | `#1c3fa8` | `#8cb0ff` |
+| Stamp | `#b23a1e` | `#ff8766` |
+
+- **Display and interface:** Archivo (variable, width 62–125%, weight 100–900).
+- **Reading:** Source Serif 4 (variable, optical size 8–60, roman and italic).
+- **Code:** JetBrains Mono (variable).
+- All fonts are self-hosted WOFF2 files in `public/fonts/` with their OFL licence texts. Open Graph cards use TTF cuts from `src/assets/og/`.
+- Open Graph cards and the favicon use the same paper, ink and cobalt palette.
 
 ## Theming
 

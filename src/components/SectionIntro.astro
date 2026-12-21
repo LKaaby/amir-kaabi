@@ -1,21 +1,14 @@
 ---
 interface Props {
-  index: string;
-  label: string;
   title: string;
   intro?: string;
   titleId?: string;
 }
 
-const { index, label, title, intro, titleId } = Astro.props;
+const { title, intro, titleId } = Astro.props;
 ---
 
 <div class="section-heading">
-  <p class="eyebrow section-eyebrow">
-    <span class="eyebrow-index">{index}</span>
-    <span class="eyebrow-separator" aria-hidden="true">/</span>
-    <span>{label}</span>
-  </p>
   <h2 class="section-title" id={titleId}>{title}</h2>
   {intro && <p class="section-intro">{intro}</p>}
 </div>

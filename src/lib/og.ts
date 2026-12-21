@@ -39,27 +39,37 @@ function loadFonts(): Promise<FontSpec[]> {
     const dir = path.join(process.cwd(), 'src', 'assets', 'og');
     cachedFonts = Promise.all([
       fs
-        .readFile(path.join(dir, 'IBMPlexSans-Regular.ttf'))
-        .then((data) => ({ name: 'IBM Plex Sans', data, weight: 400 as const, style: 'normal' as const })),
+        .readFile(path.join(dir, 'Archivo-SemiBold.ttf'))
+        .then((data) => ({ name: 'Archivo', data, weight: 600 as const, style: 'normal' as const })),
       fs
-        .readFile(path.join(dir, 'IBMPlexSans-SemiBold.ttf'))
-        .then((data) => ({ name: 'IBM Plex Sans', data, weight: 600 as const, style: 'normal' as const })),
+        .readFile(path.join(dir, 'SourceSerif4-Regular.ttf'))
+        .then((data) => ({
+          name: 'Source Serif 4',
+          data,
+          weight: 400 as const,
+          style: 'normal' as const,
+        })),
       fs
-        .readFile(path.join(dir, 'JetBrainsMono-Medium.ttf'))
-        .then((data) => ({ name: 'JetBrains Mono', data, weight: 500 as const, style: 'normal' as const })),
+        .readFile(path.join(dir, 'SourceSerif4-SemiBold.ttf'))
+        .then((data) => ({
+          name: 'Source Serif 4',
+          data,
+          weight: 600 as const,
+          style: 'normal' as const,
+        })),
     ]);
   }
   return cachedFonts;
 }
 
 function titleSize(title: string): number {
-  if (title.length <= 26) return 88;
-  if (title.length <= 44) return 72;
-  if (title.length <= 70) return 60;
-  return 50;
+  if (title.length <= 26) return 86;
+  if (title.length <= 44) return 70;
+  if (title.length <= 70) return 58;
+  return 48;
 }
 
-/** Renders a 1200x630 PNG Open Graph card using the site's dark Signal palette. */
+/** Renders a 1200x630 PNG Open Graph card using the site's paper-and-ink palette. */
 export async function renderOg(content: OgContent): Promise<Buffer> {
   const frame = h(
     'div',
@@ -69,9 +79,9 @@ export async function renderOg(content: OgContent): Promise<Buffer> {
       display: 'flex',
       flexDirection: 'column',
       position: 'relative',
-      backgroundColor: '#0B0F0D',
-      color: '#E7EEE9',
-      fontFamily: 'IBM Plex Sans',
+      backgroundColor: '#EFF0EB',
+      color: '#15191B',
+      fontFamily: 'Archivo',
     },
     [
       h('div', {
@@ -80,7 +90,7 @@ export async function renderOg(content: OgContent): Promise<Buffer> {
         left: 0,
         width: 1200,
         height: 10,
-        backgroundColor: '#3DDC84',
+        backgroundColor: '#1C3FA8',
       }),
       h(
         'div',
@@ -96,12 +106,12 @@ export async function renderOg(content: OgContent): Promise<Buffer> {
             h(
               'div',
               {
-                fontFamily: 'JetBrains Mono',
-                fontWeight: 500,
-                fontSize: 23,
-                letterSpacing: 3,
+                fontFamily: 'Archivo',
+                fontWeight: 600,
+                fontSize: 22,
+                letterSpacing: 2.5,
                 textTransform: 'uppercase',
-                color: '#3DDC84',
+                color: '#1C3FA8',
               },
               content.eyebrow,
             ),
@@ -113,11 +123,11 @@ export async function renderOg(content: OgContent): Promise<Buffer> {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: '#3DDC84',
-                color: '#05130B',
-                borderRadius: 6,
-                fontFamily: 'JetBrains Mono',
-                fontWeight: 500,
+                backgroundColor: '#15191B',
+                color: '#EFF0EB',
+                borderRadius: 2,
+                fontFamily: 'Archivo',
+                fontWeight: 600,
                 fontSize: 23,
                 letterSpacing: 2,
               },
@@ -128,12 +138,12 @@ export async function renderOg(content: OgContent): Promise<Buffer> {
             h(
               'div',
               {
-                fontFamily: 'IBM Plex Sans',
+                fontFamily: 'Source Serif 4',
                 fontWeight: 600,
                 fontSize: titleSize(content.title),
                 lineHeight: 1.1,
-                letterSpacing: -1.5,
-                color: '#E7EEE9',
+                letterSpacing: -1,
+                color: '#15191B',
                 lineClamp: 3,
                 textOverflow: 'ellipsis',
               },
@@ -146,17 +156,31 @@ export async function renderOg(content: OgContent): Promise<Buffer> {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              borderTop: '1px solid #2A352E',
+              borderTop: '1px solid #C7CCC3',
               paddingTop: 26,
-              fontFamily: 'JetBrains Mono',
-              fontWeight: 500,
-              fontSize: 21,
-              letterSpacing: 1.5,
-              textTransform: 'uppercase',
             },
             [
-              h('div', { color: '#A3B1A8' }, content.footerLeft),
-              h('div', { color: '#3DDC84' }, content.footerRight),
+              h(
+                'div',
+                {
+                  fontFamily: 'Source Serif 4',
+                  fontWeight: 400,
+                  fontSize: 24,
+                  color: '#545E5A',
+                },
+                content.footerLeft,
+              ),
+              h(
+                'div',
+                {
+                  fontFamily: 'Archivo',
+                  fontWeight: 600,
+                  fontSize: 20,
+                  letterSpacing: 0.5,
+                  color: '#1C3FA8',
+                },
+                content.footerRight,
+              ),
             ],
           ),
         ],
